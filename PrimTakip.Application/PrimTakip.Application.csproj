@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\PrimTakip.Domain\PrimTakip.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,19 @@
+using PrimTakip.Application.Repositories.Common;
+using PrimTakip.Domain.Entities;
+using PrimTakip.Domain.Enums;
+
+namespace PrimTakip.Application.Repositories
+{
+    public interface IProductionRepository : IBaseRepository<ProductionRecord>
+    {
+        Task<bool> ExistsAsync(
+            int employeeId, DateOnly date, ShiftType shift,
+            CancellationToken cancellationToken = default);
+
+        Task<List<ProductionRecord>> GetByMonthAsync(
+            int year, int month, CancellationToken cancellationToken = default);
+
+        Task<List<ProductionRecord>> GetByEmployeeAsync(
+            int employeeId, int year, int month, CancellationToken cancellationToken = default);
+    }
+}
