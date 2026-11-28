@@ -19,9 +19,14 @@ var app = builder.Build();
 if (seedDemo)
 {
     await using var scope = app.Services.CreateAsyncScope();
-    var seeder = scope.ServiceProvider.GetRequiredService<DemoEmployeeSeeder>();
-    var addedCount = await seeder.SeedAsync();
-    Console.WriteLine($"Eklenen örnek personel sayısı: {addedCount}");
+    var employeeSeeder = scope.ServiceProvider.GetRequiredService<DemoEmployeeSeeder>();
+    var productionSeeder = scope.ServiceProvider.GetRequiredService<DemoProductionSeeder>();
+
+    var employeesAdded = await employeeSeeder.SeedAsync();
+    var productionsAdded = await productionSeeder.SeedAsync();
+
+    Console.WriteLine($"Eklenen örnek personel sayısı: {employeesAdded}");
+    Console.WriteLine($"Eklenen örnek üretim kaydı sayısı: {productionsAdded}");
     return;
 }
 

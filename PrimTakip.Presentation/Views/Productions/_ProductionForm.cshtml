@@ -1,0 +1,34 @@
+@model ProductionFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="validation-feedback text-danger" role="alert"></div>
+<div class="row gx-4 gy-2">
+    <div class="col-12">
+        <label asp-for="EmployeeId" class="form-label"></label>
+        <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+            <option value="">Personel seçin</option>
+        </select>
+        <span asp-validation-for="EmployeeId" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="Date" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Shift" class="form-label"></label>
+        <select asp-for="Shift" asp-items="ProductionShifts.Options()" class="form-select">
+            <option value="">Vardiya seçin</option>
+        </select>
+        <span asp-validation-for="Shift" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="ProducedQuantity" class="form-label"></label>
+        <input asp-for="ProducedQuantity" class="form-control" min="0" step="1" />
+        <span asp-validation-for="ProducedQuantity" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="DefectiveQuantity" class="form-label"></label>
+        <input asp-for="DefectiveQuantity" class="form-control" min="0" step="1" />
+        <span asp-validation-for="DefectiveQuantity" class="field-feedback"></span>
+    </div>
+</div>

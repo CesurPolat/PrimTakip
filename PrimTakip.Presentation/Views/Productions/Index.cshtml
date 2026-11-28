@@ -1,0 +1,148 @@
+@using System.Globalization
+@using PrimTakip.Domain.Enums
+@model ProductionIndexViewModel
+
+@{
+    ViewData["Title"] = "Üretim Kayıtları";
+    var turkish = CultureInfo.GetCultureInfo("tr-TR");
+    var dateFilter = Model.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var hasFilters = Model.Search.Length > 0 || Model.Date.HasValue || Model.Shift.HasValue;
+}
+<div class="screen-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+        <h1>Üretim Kayıtları</h1>
+        <p>Personelin vardiya bazlı üretim ve hata adetlerini görüntüleyin.</p>
+    </div>
+    <a class="btn btn-primary action-button" asp-action="Create">
+        <span class="action-plus" aria-hidden="true">+</span> Yeni üretim kaydı
+    </a>
+</div>
+
+@if (TempData["ProductionMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<section class="card surface-card" aria-labelledby="production-list-title">
+    <div class="card-body employee-list-head">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h2 id="production-list-title" class="section-title mb-0">Kayıt listesi</h2>
+            <span class="count-chip">@Model.Records.Count kayıt</span>
+        </div>
+        <form asp-action="Index" method="get" class="filter-form">
+            <div class="filter-search">
+                <label class="form-label" for="production-search">Personel ara</label>
+                <div class="input-icon">
+                    <span class="input-icon-addon"><span class="search-icon" aria-hidden="true"></span></span>
+                    <input id="production-search" class="form-control" type="search" name="search" value="@Model.Search"
+                           placeholder="Ad soyad veya sicil no" />
+                </div>
+            </div>
+            <div class="filter-department">
+                <label class="form-label" for="production-date">Tarih</label>
+                <input class="form-control" id="production-date" type="date" name="date" value="@dateFilter" />
+            </div>
+            <div class="filter-department">
+                <label class="form-label" for="production-shift">Vardiya</label>
+                <select class="form-select" id="production-shift" name="shift" asp-items="ProductionShifts.Options(Model.Shift)">
+                    <option value="">Tüm vardiyalar</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2 align-items-end">
+                <button class="btn btn-outline-primary" type="submit">Filtrele</button>
+                @if (hasFilters)
+                {
+                    <a class="btn btn-ghost-secondary" asp-action="Index">Temizle</a>
+                }
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Records.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>@(hasFilters ? "Sonuç bulunamadı" : "Henüz üretim kaydı yok")</h3>
+            <p>@(hasFilters ? "Aramayı veya filtreleri değiştirin." : "Yeni üretim kaydı ekleyerek başlayabilirsiniz.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive scrollable-table" role="region" aria-label="Üretim kayıtları tablosu" tabindex="0">
+            <table class="table table-vcenter roster-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Personel</th>
+                        <th scope="col">Tarih</th>
+                        <th scope="col">Vardiya</th>
+                        <th scope="col" class="text-end">Üretilen</th>
+                        <th scope="col" class="text-end">Hatalı</th>
+                        <th scope="col" class="text-end">Net üretim</th>
+                        <th scope="col" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <span class="d-block">@record.EmployeeFullName</span>
+                                <span class="registration-number">@record.EmployeeRegistrationNumber</span>
+                            </th>
+                            <td><time datetime="@record.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@record.Date.ToString("d MMMM yyyy", turkish)</time></td>
+                            <td><span class="team-pill @(record.Shift == ShiftType.Day ? "team-1" : "team-2")">@ProductionShifts.Label(record.Shift)</span></td>
+                            <td class="text-end">@record.ProducedQuantity.ToString("N0", turkish)</td>
+                            <td class="text-end">@record.DefectiveQuantity.ToString("N0", turkish)</td>
+                            <td class="text-end production-number">@record.NetQuantity.ToString("N0", turkish)</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@record.Id"
+                                       aria-label="@record.EmployeeFullName üretim kaydını düzenle">Düzenle</a>
+                                    <button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal"
+                                            data-bs-target="#delete-production-modal" data-production-id="@record.Id"
+                                            data-production-label="@record.EmployeeFullName · @record.Date.ToString("d MMMM yyyy", turkish) · @ProductionShifts.Label(record.Shift)"
+                                            aria-label="@record.EmployeeFullName üretim kaydını sil">Sil</button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<div class="modal fade" id="delete-production-modal" tabindex="-1"
+     aria-labelledby="delete-production-title" aria-describedby="delete-production-description" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <form asp-action="Delete" method="post">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="delete-production-title">Üretim kaydını sil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body" id="delete-production-description">
+                    <strong class="d-block" id="delete-production-label"></strong>
+                    Bu kayıt üretim listesinden kaldırılacak.
+                    <input type="hidden" name="id" id="delete-production-id" />
+                    <input type="hidden" name="search" value="@Model.Search" />
+                    <input type="hidden" name="date" value="@dateFilter" />
+                    <input type="hidden" name="shift" value="@((int?)Model.Shift)" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Kaydı sil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('delete-production-modal').addEventListener('show.bs.modal', event => {
+            const trigger = event.relatedTarget;
+            document.getElementById('delete-production-id').value = trigger.dataset.productionId;
+            document.getElementById('delete-production-label').textContent = trigger.dataset.productionLabel;
+        });
+    </script>
+}

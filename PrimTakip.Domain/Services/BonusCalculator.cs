@@ -1,4 +1,4 @@
-﻿
+
 using PrimTakip.Domain.Entities;
 using PrimTakip.Domain.Enums;
 using PrimTakip.Domain.Exceptions;
@@ -127,25 +127,7 @@ namespace PrimTakip.Domain.Services
                 throw new DomainException(
                     "Personel ve bölüm politikası uyuşmuyor.");
 
-            if (production.Date < employee.HireDate)
-                throw new DomainException(
-                    "Üretim tarihi işe giriş tarihinden önce olamaz.");
-
-            if (production.ProducedQuantity < 0)
-                throw new DomainException(
-                    "Üretim adedi negatif olamaz.");
-
-            if (production.DefectiveQuantity < 0)
-                throw new DomainException(
-                    "Hatalı adet negatif olamaz.");
-
-            if (production.DefectiveQuantity > production.ProducedQuantity)
-                throw new DomainException(
-                    "Hatalı adet üretim adedini aşamaz.");
-
-            if (!Enum.IsDefined(production.Shift))
-                throw new DomainException(
-                    "Geçersiz vardiya türü.");
+            production.ValidateForHireDate(employee.HireDate);
         }
     }
 }

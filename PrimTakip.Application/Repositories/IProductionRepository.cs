@@ -10,6 +10,15 @@ namespace PrimTakip.Application.Repositories
             int employeeId, DateOnly date, ShiftType shift,
             CancellationToken cancellationToken = default);
 
+        Task<bool> ExistsAsync(
+            int employeeId, DateOnly date, ShiftType shift, int excludedId,
+            CancellationToken cancellationToken = default);
+
+        Task<ProductionRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
+
+        Task<List<ProductionRecord>> ListAsync(
+            string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default);
+
         Task<List<ProductionRecord>> GetByMonthAsync(
             int year, int month, CancellationToken cancellationToken = default);
 

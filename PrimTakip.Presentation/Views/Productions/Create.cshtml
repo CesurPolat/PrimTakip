@@ -1,0 +1,33 @@
+@model ProductionFormViewModel
+@{
+    ViewData["Title"] = "Yeni üretim kaydı";
+}
+
+<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Üretim Kayıtları</a>
+<div class="screen-heading form-heading">
+    <h1>Yeni üretim kaydı</h1>
+    <p>Personeli ve vardiyayı seçip üretim adetlerini girin.</p>
+</div>
+
+@if (Model.Employees.Count == 0)
+{
+    <div class="alert alert-warning">
+        Üretim kaydı eklemek için önce <a asp-controller="Employees" asp-action="Create">personel ekleyin</a>.
+    </div>
+}
+else
+{
+    <form asp-action="Create" method="post" class="card surface-card employee-form">
+        <div class="card-body">
+            <partial name="_ProductionForm" model="Model" />
+        </div>
+        <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
+            <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+            <button class="btn btn-primary" type="submit">Kaydı ekle</button>
+        </div>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

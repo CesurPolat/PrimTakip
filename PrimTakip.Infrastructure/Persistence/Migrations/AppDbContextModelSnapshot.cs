@@ -62,6 +62,69 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Employees");
                 });
+
+            modelBuilder.Entity("PrimTakip.Domain.Entities.ProductionRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<int>("DefectiveQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProducedQuantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Shift")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EmployeeId", "Date", "Shift")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ProductionRecords_EmployeeId_Date_Shift")
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("ProductionRecords", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductionRecords_Quantities", "[ProducedQuantity] >= 0 AND [DefectiveQuantity] >= 0 AND [DefectiveQuantity] <= [ProducedQuantity]");
+
+                            t.HasCheckConstraint("CK_ProductionRecords_Shift", "[Shift] IN (1, 2)");
+                        });
+                });
+
+            modelBuilder.Entity("PrimTakip.Domain.Entities.ProductionRecord", b =>
+                {
+                    b.HasOne("PrimTakip.Domain.Entities.Employee", "Employee")
+                        .WithMany("ProductionRecords")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Employee");
+                });
+
+            modelBuilder.Entity("PrimTakip.Domain.Entities.Employee", b =>
+                {
+                    b.Navigation("ProductionRecords");
+                });
 #pragma warning restore 612, 618
         }
     }

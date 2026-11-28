@@ -2,6 +2,7 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     var isHome = controller == "Home";
     var isEmployees = controller == "Employees";
+    var isProductions = controller == "Productions";
 }
 <aside class="app-sidebar">
     <div class="sidebar-header">
@@ -27,6 +28,10 @@
         <a class="sidebar-link @(isEmployees ? "is-active" : null)" asp-controller="Employees" asp-action="Index"
            aria-current="@(isEmployees ? "page" : null)">
             <span class="nav-glyph nav-glyph-people" aria-hidden="true"></span> Personeller
+        </a>
+        <a class="sidebar-link @(isProductions ? "is-active" : null)" asp-controller="Productions" asp-action="Index"
+           aria-current="@(isProductions ? "page" : null)">
+            <span class="nav-glyph nav-glyph-production" aria-hidden="true"></span> Üretim Kayıtları
         </a>
     </nav>
 </aside>

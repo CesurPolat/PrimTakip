@@ -170,6 +170,13 @@ body {
     box-shadow: 8px 0 currentColor, 0 8px currentColor, 8px 8px currentColor;
 }
 
+.nav-glyph-production {
+    background:
+        linear-gradient(currentColor, currentColor) 1px bottom / 3px 6px no-repeat,
+        linear-gradient(currentColor, currentColor) 6px bottom / 3px 10px no-repeat,
+        linear-gradient(currentColor, currentColor) 11px bottom / 3px 14px no-repeat;
+}
+
 .nav-glyph-people::before,
 .nav-glyph-people::after {
     position: absolute;

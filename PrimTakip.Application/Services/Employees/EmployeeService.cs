@@ -36,7 +36,7 @@ public sealed class EmployeeService(
         mapper.Map<EmployeeDto>(await FindEmployeeAsync(id, cancellationToken));
 
     public async Task<EmployeeDto> CreateAsync(
-        CreateEmployeeDto request,
+        SaveEmployeeDto request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -64,7 +64,7 @@ public sealed class EmployeeService(
 
     public async Task<EmployeeDto> UpdateAsync(
         int id,
-        UpdateEmployeeDto request,
+        SaveEmployeeDto request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);

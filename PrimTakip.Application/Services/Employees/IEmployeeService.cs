@@ -17,12 +17,12 @@ public interface IEmployeeService
         CancellationToken cancellationToken = default);
 
     Task<EmployeeDto> CreateAsync(
-        CreateEmployeeDto request,
+        SaveEmployeeDto request,
         CancellationToken cancellationToken = default);
 
     Task<EmployeeDto> UpdateAsync(
         int id,
-        UpdateEmployeeDto request,
+        SaveEmployeeDto request,
         CancellationToken cancellationToken = default);
 
     Task DeleteAsync(int id, CancellationToken cancellationToken = default);

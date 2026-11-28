@@ -1,0 +1,24 @@
+@model ProductionFormViewModel
+@{
+    ViewData["Title"] = "Üretim kaydını düzenle";
+}
+
+<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Üretim Kayıtları</a>
+<div class="screen-heading form-heading">
+    <h1>Üretim kaydını düzenle</h1>
+    <p>Vardiya ve üretim bilgilerini güncelleyin.</p>
+</div>
+
+<form asp-action="Edit" asp-route-id="@ViewData["ProductionId"]" method="post" class="card surface-card employee-form">
+    <div class="card-body">
+        <partial name="_ProductionForm" model="Model" />
+    </div>
+    <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        <button class="btn btn-primary" type="submit">Değişiklikleri kaydet</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
