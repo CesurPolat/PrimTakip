@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IProductionRepository, ProductionRepository>();
+        services.AddScoped<IBonusPolicyRepository, BonusPolicyRepository>();
+        services.AddScoped<IDepartmentBonusPolicyRepository, DepartmentBonusPolicyRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<DemoEmployeeSeeder>();
         services.AddScoped<DemoProductionSeeder>();

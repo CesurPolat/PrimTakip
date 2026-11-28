@@ -1,0 +1,115 @@
+@using System.Globalization
+@using PrimTakip.Domain.Enums
+@using PrimTakip.Domain.Results
+@model PrimTakip.Application.DTOs.Reports.EmployeeBonusDetailDto
+
+@{
+    ViewData["Title"] = "Personel Prim Detayı";
+    var turkish = CultureInfo.GetCultureInfo("tr-TR");
+    var month = Model.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+    var result = Model.Employee.Result;
+
+    string Percent(decimal rate) => "%" + (rate * 100).ToString("0.##", turkish);
+
+    string DefectReason(decimal rate)
+    {
+        var actual = Percent(rate);
+        var limit = Percent(Model.MaxDefectRate);
+        return actual == limit
+            ? $"Hata oranı {limit} sınırını aştı."
+            : $"Hata oranı {actual} > {limit}.";
+    }
+
+    string Reason(DailyBonusResult? daily) => daily?.Status switch
+    {
+        BonusStatus.NoProduction => "Üretim adedi sıfır.",
+        BonusStatus.DefectRateExceeded => DefectReason(daily.DefectRate),
+        BonusStatus.BelowTarget => "Net üretim hedefin altında.",
+        BonusStatus.TargetMetWithoutExcess => "Hedef karşılandı, hedef fazlası yok.",
+        BonusStatus.Eligible when daily.BonusAmount == 0 => "Hesaplanan prim sıfır.",
+        BonusStatus.Eligible => "Prim hesaplandı.",
+        _ => "Üretim kaydı yok."
+    };
+}
+
+<a class="back-link" asp-action="Index" asp-route-month="@month" asp-route-department="@ViewData["Department"]">
+    <span aria-hidden="true">←</span> Aylık Prim Raporu
+</a>
+<div class="screen-heading">
+    <h1>@Model.Employee.FullName</h1>
+    <p>@Model.Employee.RegistrationNumber · @EmployeeDepartments.Label(Model.Employee.Department) · @Model.Month.ToString("MMMM yyyy", turkish)</p>
+</div>
+
+<section class="metrics-grid mb-4" aria-label="Aylık prim özeti">
+    <article class="card surface-card metric-card">
+        <div>
+            <h2>Toplam net üretim</h2>
+            <p class="metric-value">@result.TotalNetQuantity.ToString("N0", turkish) <span>adet</span></p>
+        </div>
+    </article>
+    <article class="card surface-card metric-card">
+        <div>
+            <h2>Hesaplanan prim</h2>
+            <p class="metric-value">@result.RawBonus.ToString("N2", turkish) <span>₺</span></p>
+        </div>
+    </article>
+    <article class="card surface-card metric-card">
+        <div>
+            <h2>Ödenecek prim</h2>
+            <p class="metric-value">@result.FinalBonus.ToString("N2", turkish) <span>₺</span></p>
+        </div>
+    </article>
+</section>
+
+@if (result.LimitDeduction > 0 || result.RoundingDeduction > 0)
+{
+    <div class="alert alert-info">
+        @if (result.LimitDeduction > 0)
+        {
+            <div>Aylık limit @result.MonthlyLimit.ToString("N2", turkish) ₺ · Limit kesintisi @result.LimitDeduction.ToString("N2", turkish) ₺</div>
+        }
+        @if (result.RoundingDeduction > 0)
+        {
+            <div>Tam TL’ye aşağı yuvarlama farkı @result.RoundingDeduction.ToString("N2", turkish) ₺</div>
+        }
+    </div>
+}
+
+<section class="card surface-card" aria-labelledby="daily-report-title">
+    <div class="panel-header">
+        <h2 class="section-title" id="daily-report-title">Günlük Prim Dökümü</h2>
+    </div>
+    <div class="table-responsive scrollable-table" role="region" aria-label="Günlük prim tablosu" tabindex="0">
+        <table class="table table-vcenter roster-table">
+            <thead>
+                <tr>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Vardiya</th>
+                    <th scope="col" class="text-end">Üretilen</th>
+                    <th scope="col" class="text-end">Hatalı</th>
+                    <th scope="col" class="text-end">Net</th>
+                    <th scope="col" class="text-end">Hedef</th>
+                    <th scope="col" class="text-end">Prim</th>
+                    <th scope="col">Açıklama</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var day in Model.Days)
+                {
+                    <tr>
+                        <th scope="row">
+                            <time datetime="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@day.Date.ToString("d MMMM", turkish)</time>
+                        </th>
+                        <td>@(day.Shift is ShiftType shift ? ProductionShifts.Label(shift) : "—")</td>
+                        <td class="text-end">@(day.ProducedQuantity?.ToString("N0", turkish) ?? "—")</td>
+                        <td class="text-end">@(day.DefectiveQuantity?.ToString("N0", turkish) ?? "—")</td>
+                        <td class="text-end">@(day.Result?.NetQuantity.ToString("N0", turkish) ?? "—")</td>
+                        <td class="text-end">@(day.Result?.Target.ToString("0.##", turkish) ?? "—")</td>
+                        <td class="text-end">@((day.Result?.BonusAmount ?? 0).ToString("N2", turkish)) ₺</td>
+                        <td>@Reason(day.Result)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

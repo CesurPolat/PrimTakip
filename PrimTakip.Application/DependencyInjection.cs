@@ -2,6 +2,8 @@ using Microsoft.Extensions.DependencyInjection;
 using PrimTakip.Application.Mappings;
 using PrimTakip.Application.Services.Employees;
 using PrimTakip.Application.Services.Productions;
+using PrimTakip.Application.Services.Reports;
+using PrimTakip.Domain.Services;
 
 namespace PrimTakip.Application;
 
@@ -11,6 +13,8 @@ public static class DependencyInjection
     {
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IProductionService, ProductionService>();
+        services.AddScoped<IBonusReportService, BonusReportService>();
+        services.AddSingleton<BonusCalculator>();
 
         return services.AddAutoMapper(configuration =>
         {

@@ -8,5 +8,7 @@ namespace PrimTakip.Application.Repositories
     {
         Task<DepartmentBonusPolicy?> GetByDepartmentAsync(
             Department department, CancellationToken cancellationToken = default);
+
+        Task<List<DepartmentBonusPolicy>> ListAsync(CancellationToken cancellationToken = default);
     }
 }

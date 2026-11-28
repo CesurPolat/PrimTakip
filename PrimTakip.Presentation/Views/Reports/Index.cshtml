@@ -1,0 +1,83 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model PrimTakip.Application.DTOs.Reports.MonthlyBonusReportDto
+
+@{
+    ViewData["Title"] = "Aylık Prim Raporu";
+    var turkish = CultureInfo.GetCultureInfo("tr-TR");
+    var month = Model.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+    var departmentOptions = new SelectList(EmployeeDepartments.Options(), "Value", "Text",
+        Model.Department.HasValue ? (int)Model.Department.Value : null);
+}
+<div class="screen-heading">
+    <h1>Aylık Prim Raporu</h1>
+    <p>Personel bazında net üretimi ve ödenecek primi inceleyin.</p>
+</div>
+
+<section class="card surface-card" aria-labelledby="monthly-report-title">
+    <div class="card-body employee-list-head">
+        <h2 id="monthly-report-title" class="section-title mb-3">@Model.Month.ToString("MMMM yyyy", turkish)</h2>
+        <form asp-action="Index" method="get" class="filter-form">
+            <div class="filter-department">
+                <label for="report-month" class="form-label">Ay</label>
+                <input type="month" id="report-month" name="month" class="form-control" value="@month" required />
+            </div>
+            <div class="filter-department">
+                <label for="report-department" class="form-label">Bölüm</label>
+                <select id="report-department" name="department" class="form-select" asp-items="departmentOptions">
+                    <option value="">Tüm bölümler</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2 align-items-end">
+                <button type="submit" class="btn btn-primary">Raporu göster</button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Employees.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>Bu seçim için personel bulunamadı</h3>
+            <p>Ayı veya bölüm filtresini değiştirin.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive scrollable-table" role="region" aria-label="Aylık prim tablosu" tabindex="0">
+            <table class="table table-vcenter roster-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Personel</th>
+                        <th scope="col">Bölüm</th>
+                        <th scope="col" class="text-end">Toplam net adet</th>
+                        <th scope="col" class="text-end">Ödenecek prim</th>
+                        <th scope="col" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in Model.Employees)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <span class="d-block">@employee.FullName</span>
+                                <span class="registration-number">@employee.RegistrationNumber</span>
+                            </th>
+                            <td><span class="team-pill team-@((int)employee.Department)">@EmployeeDepartments.Label(employee.Department)</span></td>
+                            <td class="text-end">@employee.Result.TotalNetQuantity.ToString("N0", turkish)</td>
+                            <td class="text-end production-number">@employee.Result.FinalBonus.ToString("N2", turkish) ₺</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="EmployeeDetail"
+                                   asp-route-id="@employee.EmployeeId" asp-route-month="@month" asp-route-department="@Model.Department"
+                                   aria-label="@employee.FullName prim detayını aç">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="card-footer list-footer d-flex flex-wrap gap-2 justify-content-between">
+        <span>@Model.Employees.Count personel</span>
+        <strong>Toplam ödenecek prim @Model.Employees.Sum(employee => employee.Result.FinalBonus).ToString("N2", turkish) ₺</strong>
+    </div>
+</section>

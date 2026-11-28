@@ -3,6 +3,7 @@
     var isHome = controller == "Home";
     var isEmployees = controller == "Employees";
     var isProductions = controller == "Productions";
+    var isReports = controller == "Reports";
 }
 <aside class="app-sidebar">
     <div class="sidebar-header">
@@ -32,6 +33,10 @@
         <a class="sidebar-link @(isProductions ? "is-active" : null)" asp-controller="Productions" asp-action="Index"
            aria-current="@(isProductions ? "page" : null)">
             <span class="nav-glyph nav-glyph-production" aria-hidden="true"></span> Üretim Kayıtları
+        </a>
+        <a class="sidebar-link @(isReports ? "is-active" : null)" asp-controller="Reports" asp-action="Index"
+           aria-current="@(isReports ? "page" : null)">
+            <span class="nav-glyph nav-glyph-report" aria-hidden="true"></span> Aylık Prim Raporu
         </a>
     </nav>
 </aside>

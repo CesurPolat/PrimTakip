@@ -177,6 +177,22 @@ body {
         linear-gradient(currentColor, currentColor) 11px bottom / 3px 14px no-repeat;
 }
 
+.nav-glyph-report {
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+}
+
+.nav-glyph-report::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 3px;
+    height: 1px;
+    background: currentColor;
+    box-shadow: 0 3px currentColor, 0 6px currentColor;
+}
+
 .nav-glyph-people::before,
 .nav-glyph-people::after {
     position: absolute;

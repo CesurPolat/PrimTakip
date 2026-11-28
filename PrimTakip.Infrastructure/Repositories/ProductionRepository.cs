@@ -44,7 +44,17 @@ public sealed class ProductionRepository(AppDbContext context)
 
     public Task<List<ProductionRecord>> GetByMonthAsync(
         int year, int month, CancellationToken cancellationToken = default) =>
-        MaterializeAsync(InMonth(year, month), cancellationToken);
+        GetByMonthAsync(year, month, null, cancellationToken);
+
+    public Task<List<ProductionRecord>> GetByMonthAsync(
+        int year, int month, Department? department, CancellationToken cancellationToken = default)
+    {
+        var query = InMonth(year, month);
+        if (department.HasValue)
+            query = query.Where(record => record.Employee.Department == department.Value);
+
+        return MaterializeAsync(query, cancellationToken);
+    }
 
     public Task<List<ProductionRecord>> GetByEmployeeAsync(
         int employeeId, int year, int month, CancellationToken cancellationToken = default) =>

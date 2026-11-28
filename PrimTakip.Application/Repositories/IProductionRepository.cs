@@ -22,6 +22,9 @@ namespace PrimTakip.Application.Repositories
         Task<List<ProductionRecord>> GetByMonthAsync(
             int year, int month, CancellationToken cancellationToken = default);
 
+        Task<List<ProductionRecord>> GetByMonthAsync(
+            int year, int month, Department? department, CancellationToken cancellationToken = default);
+
         Task<List<ProductionRecord>> GetByEmployeeAsync(
             int employeeId, int year, int month, CancellationToken cancellationToken = default);
     }

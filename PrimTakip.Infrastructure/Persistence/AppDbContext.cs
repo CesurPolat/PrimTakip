@@ -8,6 +8,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<ProductionRecord> ProductionRecords => Set<ProductionRecord>();
+    public DbSet<BonusPolicy> BonusPolicies => Set<BonusPolicy>();
+    public DbSet<DepartmentBonusPolicy> DepartmentBonusPolicies => Set<DepartmentBonusPolicy>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -15,5 +17,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
         modelBuilder.ApplyConfiguration(new EmployeeConfiguration());
         modelBuilder.ApplyConfiguration(new ProductionRecordConfiguration());
+        modelBuilder.ApplyConfiguration(new BonusPolicyConfiguration());
+        modelBuilder.ApplyConfiguration(new DepartmentBonusPolicyConfiguration());
     }
 }
