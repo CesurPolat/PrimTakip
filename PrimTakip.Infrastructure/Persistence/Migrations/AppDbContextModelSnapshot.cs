@@ -40,6 +40,9 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -60,9 +63,7 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IsDeleted")
-                        .IsUnique()
-                        .HasFilter("[IsDeleted] = 0");
+                    b.HasIndex("EffectiveFrom");
 
                     b.ToTable("BonusPolicies");
 
@@ -73,6 +74,7 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                             AdaptationPeriodDays = 30,
                             AdaptationTargetMultiplier = 0.70m,
                             CreatedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            EffectiveFrom = new DateOnly(1, 1, 1),
                             IsDeleted = false,
                             MaxDefectRate = 0.05m,
                             ModifiedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -95,6 +97,9 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                     b.Property<int>("Department")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -110,9 +115,7 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Department")
-                        .IsUnique()
-                        .HasFilter("[IsDeleted] = 0");
+                    b.HasIndex("Department", "EffectiveFrom");
 
                     b.ToTable("DepartmentBonusPolicies");
 
@@ -122,6 +125,7 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                             Id = 1,
                             CreatedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Department = 1,
+                            EffectiveFrom = new DateOnly(1, 1, 1),
                             IsDeleted = false,
                             ModifiedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Target = 400,
@@ -132,6 +136,7 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                             Id = 2,
                             CreatedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Department = 2,
+                            EffectiveFrom = new DateOnly(1, 1, 1),
                             IsDeleted = false,
                             ModifiedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Target = 250,
@@ -142,6 +147,7 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                             Id = 3,
                             CreatedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Department = 3,
+                            EffectiveFrom = new DateOnly(1, 1, 1),
                             IsDeleted = false,
                             ModifiedDate = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Target = 600,

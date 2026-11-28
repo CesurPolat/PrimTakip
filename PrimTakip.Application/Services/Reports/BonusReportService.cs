@@ -21,11 +21,9 @@ public sealed class BonusReportService(
         CancellationToken cancellationToken = default)
     {
         month = new DateOnly(month.Year, month.Month, 1);
-        var policy = await GetPolicyAsync(cancellationToken);
         var activeEmployees = await employees.ListAsync(null, department, cancellationToken);
         var records = await production.GetByMonthAsync(month.Year, month.Month, department, cancellationToken);
-        var departmentRules = (await departmentPolicies.ListAsync(cancellationToken))
-            .ToDictionary(rule => rule.Department);
+        var policies = await GetPoliciesAsync(month, cancellationToken);
         var recordsByEmployee = records.ToLookup(record => record.EmployeeId);
 
         var reportedEmployees = records.Select(record => record.Employee).Concat(activeEmployees)
@@ -37,17 +35,10 @@ public sealed class BonusReportService(
         foreach (var employee in reportedEmployees)
         {
             var work = recordsByEmployee[employee.Id];
-            if (!work.Any())
-            {
-                results.Add(Summarize(employee, [], policy));
-                continue;
-            }
-
-            if (!departmentRules.TryGetValue(employee.Department, out var rule))
-                throw MissingDepartmentPolicy(employee.Department);
-
-            var daily = work.Select(record => calculator.CalculateDaily(employee, record, policy, rule));
-            results.Add(Summarize(employee, daily, policy));
+            var daily = work.Select(record => calculator.CalculateDaily(
+                employee, record, policies.GeneralAt(record.Date), policies.DepartmentAt(employee.Department, record.Date)));
+            var capDate = work.Select(record => record.Date).DefaultIfEmpty(month).Max();
+            results.Add(Summarize(employee, daily, policies.GeneralAt(capDate)));
         }
 
         return new MonthlyBonusReportDto(month, department, results);
@@ -62,13 +53,10 @@ public sealed class BonusReportService(
         var records = await production.GetByEmployeeAsync(employeeId, month.Year, month.Month, cancellationToken);
         var employee = records.FirstOrDefault()?.Employee ?? await employees.GetById(employeeId)
             ?? throw new NotFoundException("Personel bulunamadı.");
-        var policy = await GetPolicyAsync(cancellationToken);
+        var policies = await GetPoliciesAsync(month, cancellationToken);
         var calculatedDays = new List<DailyBonusDetailDto>();
         var dailyResults = new List<DailyBonusResult>();
         var recordsByDate = records.ToLookup(record => record.Date);
-        var rule = records.Count == 0 ? null :
-            await departmentPolicies.GetByDepartmentAsync(employee.Department, cancellationToken)
-                ?? throw MissingDepartmentPolicy(employee.Department);
 
         var daysInMonth = DateTime.DaysInMonth(month.Year, month.Month);
         for (var day = 1; day <= daysInMonth; day++)
@@ -81,28 +69,45 @@ public sealed class BonusReportService(
                 continue;
             }
 
+            var policy = policies.GeneralAt(date);
+            var departmentPolicy = policies.DepartmentAt(employee.Department, date);
             foreach (var record in entries.OrderBy(record => record.Shift))
             {
-                var result = calculator.CalculateDaily(employee, record, policy, rule!);
+                var result = calculator.CalculateDaily(employee, record, policy, departmentPolicy);
                 dailyResults.Add(result);
                 calculatedDays.Add(new DailyBonusDetailDto(
-                    date, record.Shift, record.ProducedQuantity, record.DefectiveQuantity, result));
+                    date, record.Shift, record.ProducedQuantity, record.DefectiveQuantity, result,
+                    policy.MaxDefectRate, policy.AdaptationTargetMultiplier));
             }
         }
 
+        var capDate = records.Select(record => record.Date).DefaultIfEmpty(month).Max();
         return new EmployeeBonusDetailDto(
-            month, Summarize(employee, dailyResults, policy), policy.MaxDefectRate, calculatedDays);
+            month, Summarize(employee, dailyResults, policies.GeneralAt(capDate)), employee.HireDate, calculatedDays);
     }
 
-    private async Task<BonusPolicy> GetPolicyAsync(CancellationToken cancellationToken) =>
-        await bonusPolicies.GetActivePolicyAsync(cancellationToken)
-        ?? throw new InvalidOperationException("Aktif prim politikası bulunamadı.");
+    private async Task<PolicyTimeline> GetPoliciesAsync(DateOnly month, CancellationToken cancellationToken)
+    {
+        var lastDay = new DateOnly(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
+        var general = await bonusPolicies.ListThroughAsync(lastDay, cancellationToken);
+        var departments = await departmentPolicies.ListThroughAsync(lastDay, cancellationToken);
+
+        return new PolicyTimeline(general, departments.ToLookup(policy => policy.Department));
+    }
 
     private EmployeeBonusSummaryDto Summarize(
         Employee employee, IEnumerable<DailyBonusResult> results, BonusPolicy policy) =>
         new(employee.Id, employee.RegistrationNumber, employee.FullName, employee.Department,
             calculator.CalculateMonthly(results, policy));
 
-    private static InvalidOperationException MissingDepartmentPolicy(Department department) =>
-        new($"Bölüm için prim politikası bulunamadı ({department}).");
+    private sealed class PolicyTimeline(List<BonusPolicy> general, ILookup<Department, DepartmentBonusPolicy> departments)
+    {
+        public BonusPolicy GeneralAt(DateOnly date) =>
+            general.FirstOrDefault(policy => policy.EffectiveFrom <= date)
+            ?? throw new InvalidOperationException($"Geçerli prim politikası bulunamadı ({date:dd.MM.yyyy}).");
+
+        public DepartmentBonusPolicy DepartmentAt(Department department, DateOnly date) =>
+            departments[department].FirstOrDefault(policy => policy.EffectiveFrom <= date)
+            ?? throw new InvalidOperationException($"Bölüm için prim politikası bulunamadı ({department}, {date:dd.MM.yyyy}).");
+    }
 }

@@ -13,14 +13,13 @@ public sealed class BonusPolicyConfiguration : IEntityTypeConfiguration<BonusPol
         builder.Property(policy => policy.AdaptationTargetMultiplier).HasPrecision(9, 4);
         builder.Property(policy => policy.MonthlyBonusLimit).HasPrecision(18, 2);
 
-        builder.HasIndex(policy => policy.IsDeleted)
-            .HasFilter("[IsDeleted] = 0")
-            .IsUnique();
+        builder.HasIndex(policy => policy.EffectiveFrom);
 
         var seedDate = new DateTime(2026, 11, 28);
         builder.HasData(new BonusPolicy
         {
             Id = 1,
+            EffectiveFrom = DateOnly.MinValue,
             MaxDefectRate = 0.05m,
             NightShiftMultiplier = 1.20m,
             AdaptationPeriodDays = 30,

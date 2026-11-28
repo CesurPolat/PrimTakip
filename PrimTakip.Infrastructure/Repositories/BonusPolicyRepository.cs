@@ -9,6 +9,9 @@ namespace PrimTakip.Infrastructure.Repositories;
 public sealed class BonusPolicyRepository(AppDbContext context)
     : BaseRepository<BonusPolicy>(context), IBonusPolicyRepository
 {
-    public Task<BonusPolicy?> GetActivePolicyAsync(CancellationToken cancellationToken = default) =>
-        GetAll().AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+    public Task<List<BonusPolicy>> ListThroughAsync(DateOnly date, CancellationToken cancellationToken = default) =>
+        GetWhere(policy => policy.EffectiveFrom <= date).AsNoTracking()
+            .OrderByDescending(policy => policy.EffectiveFrom)
+            .ThenByDescending(policy => policy.Id)
+            .ToListAsync(cancellationToken);
 }

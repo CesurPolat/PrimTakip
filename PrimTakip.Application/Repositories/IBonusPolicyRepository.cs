@@ -1,10 +1,9 @@
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
 
-namespace PrimTakip.Application.Repositories
+namespace PrimTakip.Application.Repositories;
+
+public interface IBonusPolicyRepository : IBaseRepository<BonusPolicy>
 {
-    public interface IBonusPolicyRepository : IBaseRepository<BonusPolicy>
-    {
-        Task<BonusPolicy?> GetActivePolicyAsync(CancellationToken cancellationToken = default);
-    }
+    Task<List<BonusPolicy>> ListThroughAsync(DateOnly date, CancellationToken cancellationToken = default);
 }

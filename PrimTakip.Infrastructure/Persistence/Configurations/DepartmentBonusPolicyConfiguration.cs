@@ -11,9 +11,7 @@ public sealed class DepartmentBonusPolicyConfiguration : IEntityTypeConfiguratio
     {
         builder.Property(policy => policy.UnitBonus).HasPrecision(18, 2);
 
-        builder.HasIndex(policy => policy.Department)
-            .HasFilter("[IsDeleted] = 0")
-            .IsUnique();
+        builder.HasIndex(policy => new { policy.Department, policy.EffectiveFrom });
 
         builder.HasData(
             DefaultPolicy(1, Department.Cutting, 400, 0.80m),
@@ -28,6 +26,7 @@ public sealed class DepartmentBonusPolicyConfiguration : IEntityTypeConfiguratio
         return new DepartmentBonusPolicy
         {
             Id = id,
+            EffectiveFrom = DateOnly.MinValue,
             Department = department,
             Target = target,
             UnitBonus = unitBonus,

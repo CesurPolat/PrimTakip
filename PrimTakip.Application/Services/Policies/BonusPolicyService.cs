@@ -17,7 +17,7 @@ public sealed class BonusPolicyService(
 
     public async Task<BonusPolicySettingsDto> GetGeneralAsync(CancellationToken cancellationToken = default)
     {
-        var policy = await GetActivePolicyAsync(cancellationToken);
+        var policy = await GetLatestPolicyAsync(cancellationToken);
         return new BonusPolicySettingsDto(policy.MaxDefectRate, policy.NightShiftMultiplier,
             policy.AdaptationPeriodDays, policy.AdaptationTargetMultiplier, policy.MonthlyBonusLimit);
     }
@@ -28,14 +28,17 @@ public sealed class BonusPolicyService(
         ArgumentNullException.ThrowIfNull(settings);
         ValidateGeneral(settings);
 
-        var policy = await GetActivePolicyAsync(cancellationToken);
-        policy.MaxDefectRate = settings.MaxDefectRate;
-        policy.NightShiftMultiplier = settings.NightShiftMultiplier;
-        policy.AdaptationPeriodDays = settings.AdaptationPeriodDays;
-        policy.AdaptationTargetMultiplier = settings.AdaptationTargetMultiplier;
-        policy.MonthlyBonusLimit = settings.MonthlyBonusLimit;
+        var policy = new BonusPolicy
+        {
+            EffectiveFrom = NextEffectiveDate(),
+            MaxDefectRate = settings.MaxDefectRate,
+            NightShiftMultiplier = settings.NightShiftMultiplier,
+            AdaptationPeriodDays = settings.AdaptationPeriodDays,
+            AdaptationTargetMultiplier = settings.AdaptationTargetMultiplier,
+            MonthlyBonusLimit = settings.MonthlyBonusLimit
+        };
 
-        if (!generalPolicies.Update(policy))
+        if (!await generalPolicies.AddAsync(policy))
             throw new InvalidOperationException("Genel prim ayarları güncellenemedi.");
 
         await unitOfWork.SaveChangesAsync();
@@ -44,7 +47,7 @@ public sealed class BonusPolicyService(
     public async Task<List<DepartmentBonusSettingsDto>> GetDepartmentsAsync(
         CancellationToken cancellationToken = default)
     {
-        var policies = await departmentPolicies.ListAsync(cancellationToken);
+        var policies = await GetLatestDepartmentPoliciesAsync(cancellationToken);
         return policies.OrderBy(policy => policy.Department)
             .Select(policy => new DepartmentBonusSettingsDto(policy.Department, policy.Target, policy.UnitBonus))
             .ToList();
@@ -67,29 +70,37 @@ public sealed class BonusPolicyService(
             ValidateMoney(item.UnitBonus, "Birim prim");
         }
 
-        var policies = await departmentPolicies.ListAsync(cancellationToken);
+        var policies = await GetLatestDepartmentPoliciesAsync(cancellationToken);
         if (policies.Count == 0 || submitted.Count != policies.Count ||
             policies.Any(policy => !submitted.ContainsKey(policy.Department)))
         {
             throw new ValidationException("Aktif bölüm listesi değişmiş veya gönderilen ayarlar eksik.");
         }
 
-        foreach (var policy in policies)
+        var effectiveFrom = NextEffectiveDate();
+        var versions = submitted.Values.Select(item => new DepartmentBonusPolicy
         {
-            var item = submitted[policy.Department];
-            policy.Target = item.Target;
-            policy.UnitBonus = item.UnitBonus;
-        }
+            EffectiveFrom = effectiveFrom,
+            Department = item.Department,
+            Target = item.Target,
+            UnitBonus = item.UnitBonus
+        }).ToList();
 
-        if (!departmentPolicies.UpdateRange(policies))
+        if (!await departmentPolicies.AddRangeAsync(versions))
             throw new InvalidOperationException("Bölüm prim ayarları güncellenemedi.");
 
         await unitOfWork.SaveChangesAsync();
     }
 
-    private async Task<BonusPolicy> GetActivePolicyAsync(CancellationToken cancellationToken) =>
-        await generalPolicies.GetActivePolicyAsync(cancellationToken)
-        ?? throw new InvalidOperationException("Aktif prim politikası bulunamadı.");
+    private static DateOnly NextEffectiveDate() => DateOnly.FromDateTime(DateTime.Today).AddDays(1);
+
+    private async Task<BonusPolicy> GetLatestPolicyAsync(CancellationToken cancellationToken) =>
+        (await generalPolicies.ListThroughAsync(DateOnly.MaxValue, cancellationToken)).FirstOrDefault()
+        ?? throw new InvalidOperationException("Prim politikası bulunamadı.");
+
+    private async Task<List<DepartmentBonusPolicy>> GetLatestDepartmentPoliciesAsync(CancellationToken cancellationToken) =>
+        (await departmentPolicies.ListThroughAsync(DateOnly.MaxValue, cancellationToken))
+            .DistinctBy(policy => policy.Department).ToList();
 
     private static void ValidateGeneral(BonusPolicySettingsDto settings)
     {
