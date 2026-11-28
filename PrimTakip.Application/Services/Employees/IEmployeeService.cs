@@ -17,6 +17,9 @@ public interface IEmployeeService
 
     Task<int> CountAsync(CancellationToken cancellationToken = default);
 
+    Task<bool> IsRegistrationNumberAvailableAsync(
+        string? registrationNumber, int? employeeId, CancellationToken cancellationToken = default);
+
     Task<EmployeeDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default);

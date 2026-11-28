@@ -41,6 +41,17 @@ public sealed class EmployeeService(
     public Task<int> CountAsync(CancellationToken cancellationToken = default) =>
         employees.CountAsync(cancellationToken);
 
+    public async Task<bool> IsRegistrationNumberAvailableAsync(
+        string? registrationNumber, int? employeeId, CancellationToken cancellationToken = default)
+    {
+        var number = ValidateRegistrationNumber(registrationNumber);
+        var exists = employeeId is int id
+            ? await employees.ExistsByRegistrationNumberAsync(number, id, cancellationToken)
+            : await employees.ExistsByRegistrationNumberAsync(number, cancellationToken);
+
+        return !exists;
+    }
+
     public async Task<EmployeeDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default) =>
@@ -144,8 +155,7 @@ public sealed class EmployeeService(
     private static (string RegistrationNumber, string FullName, DateOnly HireDate) Validate(
         string registrationNumber, string fullName, Department department, DateOnly? hireDate)
     {
-        if (string.IsNullOrWhiteSpace(registrationNumber))
-            throw new ValidationException("Sicil numarasını girin.");
+        var cleanRegistrationNumber = ValidateRegistrationNumber(registrationNumber);
 
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ValidationException("Ad ve soyadı girin.");
@@ -156,10 +166,18 @@ public sealed class EmployeeService(
         if (hireDate is null)
             throw new ValidationException("İşe giriş tarihini girin.");
 
-        var cleanRegistrationNumber = registrationNumber.Trim();
-        if (cleanRegistrationNumber.Length > Employee.MaxRegistrationNumberLength)
+        return (cleanRegistrationNumber, fullName.Trim(), hireDate.Value);
+    }
+
+    private static string ValidateRegistrationNumber(string? registrationNumber)
+    {
+        if (string.IsNullOrWhiteSpace(registrationNumber))
+            throw new ValidationException("Sicil numarasını girin.");
+
+        var number = registrationNumber.Trim();
+        if (number.Length > Employee.MaxRegistrationNumberLength)
             throw new ValidationException($"Sicil numarası en fazla {Employee.MaxRegistrationNumberLength} karakter olabilir.");
 
-        return (cleanRegistrationNumber, fullName.Trim(), hireDate.Value);
+        return number;
     }
 }

@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using PrimTakip.Presentation.Controllers;
 using PrimTakip.Application.Pagination;
 using PrimTakip.Domain.Enums;
 
@@ -8,8 +11,13 @@ namespace PrimTakip.Presentation.Models;
 
 public sealed class EmployeeFormViewModel
 {
+    [BindNever]
+    public int? EmployeeId { get; set; }
+
     [Display(Name = "Sicil no")]
     [Required(ErrorMessage = "Sicil numarasını girin.")]
+    [Remote(nameof(EmployeesController.CheckRegistrationNumber), "Employees", AdditionalFields = nameof(EmployeeId),
+        ErrorMessage = "Bu sicil numarası zaten kullanılıyor.")]
     public string RegistrationNumber { get; set; } = string.Empty;
 
     [Display(Name = "Ad soyad")]

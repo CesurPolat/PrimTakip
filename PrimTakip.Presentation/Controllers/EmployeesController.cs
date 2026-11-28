@@ -29,6 +29,23 @@ public class EmployeesController(IEmployeeService employees) : Controller
     }
 
     [HttpGet]
+    public async Task<IActionResult> CheckRegistrationNumber(
+        string? registrationNumber, int? employeeId, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        try
+        {
+            return Json(await employees.IsRegistrationNumberAvailableAsync(registrationNumber, employeeId, cancellationToken));
+        }
+        catch (ValidationException exception)
+        {
+            return Json(exception.Message);
+        }
+    }
+
+    [HttpGet]
     public IActionResult Create() => View(new EmployeeFormViewModel());
 
     [HttpPost]
@@ -46,6 +63,7 @@ public class EmployeesController(IEmployeeService employees) : Controller
 
             return View(new EmployeeFormViewModel
             {
+                EmployeeId = id,
                 RegistrationNumber = employee.RegistrationNumber,
                 FullName = employee.FullName,
                 Department = employee.Department,
@@ -119,6 +137,7 @@ public class EmployeesController(IEmployeeService employees) : Controller
         int? id, EmployeeFormViewModel form, CancellationToken cancellationToken)
     {
         ViewData["EmployeeId"] = id;
+        form.EmployeeId = id;
         var view = id is null ? nameof(Create) : nameof(Edit);
 
         if (!ModelState.IsValid)
