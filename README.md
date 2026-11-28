@@ -35,7 +35,7 @@ Sayfalamayı daha fazla örnekle denemek için ayrıca `dotnet run --project Pri
 | Ekran | İşlemler |
 | --- | --- |
 | **Personeller** | Listeleme, arama, bölüm filtresi, ekleme, düzenleme, çöp kutusu ve prim detayına geçiş |
-| **Üretim Kayıtları** | Gündüz ve gece vardiyası girişi, filtreleme, düzenleme ve silme |
+| **Üretim Kayıtları** | Gündüz ve gece vardiyası girişi, filtreleme, düzenleme, çöp kutusu ve geri yükleme |
 | **Aylık Prim Raporu** | Ay ve bölüm seçimi, personel bazında net üretim ve prim, Excel aktarımı |
 | **Personel Prim Detayı** | Günlük vardiya dökümü, prim tutarı ve prim çıkmayan kayıtların gerekçesi |
 | **Prim Politikaları** | Genel prim kuralları ile bölüm hedeflerini ve birim primlerini düzenleme |
@@ -47,7 +47,8 @@ Sayfalamayı daha fazla örnekle denemek için ayrıca `dotnet run --project Pri
 - İşe giriş günü 0. gün kabul edilir. İlk 30 gün için hedefin %70’i uygulanır. İşe girişten 30 gün sonra normal hedef geçerlidir.
 - İşe giriş tarihi, personelin en eski aktif üretim kaydından sonraya alınamaz. Aynı tarihe alınabilir. Silinmiş üretim kayıtları bu kontrolde ve prim raporunda dikkate alınmaz.
 - Günlük vardiya primi iki ondalığa yuvarlanır. Tam orta değerlerde sıfırdan uzağa yuvarlama uygulanır. Her personelin aylık toplamına önce prim limiti uygulanır, ardından tutar aşağı doğru tam TL’ye yuvarlanır.
-- Raporlar açıldığında yeniden hesaplanır. Geçmiş tarihli raporlar da personelin güncel bölümünü ve geçerli prim politikalarını kullanır.
+- Prim politikası kaydedildiğinde ertesi gün yürürlüğe giren yeni bir sürüm oluşur. Aynı gün kaydedilen birden fazla sürümde son kaydedilen ayar geçerlidir. Mevcut ayarlar, sürüm geçmişi öncesindeki kayıtlar için başlangıç kabul edilir.
+- Her vardiyanın primi, üretim tarihinde yürürlükteki genel ve bölüm politikalarıyla yeniden hesaplanır. Bölüm, personelin güncel kaydından okunur. Aylık limit için personelin o aydaki son aktif üretim tarihinde yürürlükte olan genel politika kullanılır.
 
 ## Proje yapısı
 
