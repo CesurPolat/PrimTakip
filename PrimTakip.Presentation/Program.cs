@@ -1,4 +1,5 @@
 using PrimTakip.Application;
+using PrimTakip.Infrastructure;
 using PrimTakip.Presentation.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddApplication();
+
+var connectionString = builder.Configuration.GetConnectionString("PrimTakip")
+    ?? throw new InvalidOperationException("PrimTakip bağlantı dizesi bulunamadı.");
+builder.Services.AddInfrastructure(connectionString);
+
 builder.Services.AddSingleton<DemoEmployeeDirectory>();
 
 var app = builder.Build();
