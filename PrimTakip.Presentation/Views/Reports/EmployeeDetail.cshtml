@@ -62,17 +62,10 @@
     </article>
 </section>
 
-@if (result.LimitDeduction > 0 || result.RoundingDeduction > 0)
+@if (result.LimitDeduction > 0)
 {
     <div class="alert alert-info">
-        @if (result.LimitDeduction > 0)
-        {
-            <div>Aylık limit @result.MonthlyLimit.ToString("N2", turkish) ₺ · Limit kesintisi @result.LimitDeduction.ToString("N2", turkish) ₺</div>
-        }
-        @if (result.RoundingDeduction > 0)
-        {
-            <div>Tam TL’ye aşağı yuvarlama farkı @result.RoundingDeduction.ToString("N2", turkish) ₺</div>
-        }
+        Aylık limit @result.MonthlyLimit.ToString("N2", turkish) ₺ · Limit kesintisi @result.LimitDeduction.ToString("N2", turkish) ₺
     </div>
 }
 
