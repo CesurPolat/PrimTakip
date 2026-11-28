@@ -6,10 +6,11 @@ using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Services.Reports;
 using PrimTakip.Domain.Enums;
 using PrimTakip.Presentation.Models;
+using PrimTakip.Presentation.Services;
 
 namespace PrimTakip.Presentation.Controllers;
 
-public class ReportsController(IBonusReportService reports) : Controller
+public class ReportsController(IBonusReportService reports, MonthlyBonusExcelExporter excelExporter) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(
@@ -22,9 +23,22 @@ public class ReportsController(IBonusReportService reports) : Controller
         var report = await reports.GetMonthlyReportAsync(selectedMonth, department, cancellationToken);
         var page = PagedResult<EmployeeBonusSummaryDto>.FromList(
             report.Employees, pageNumber, PaginationViewModel.NormalizePageSize(pageSize));
-        var totalPayable = report.Employees.Sum(employee => employee.Result.FinalBonus);
+        return View(new MonthlyBonusReportViewModel(report.Month, report.Department, page, report.TotalPayable));
+    }
 
-        return View(new MonthlyBonusReportViewModel(report.Month, report.Department, page, totalPayable));
+    [HttpGet]
+    public async Task<IActionResult> ExportExcel(
+        string? month, Department? department, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid || !TryGetMonth(month, out var selectedMonth))
+            return BadRequest("Ay veya bölüm filtresi geçersiz.");
+
+        var report = await reports.GetMonthlyReportAsync(selectedMonth, department, cancellationToken);
+        var reportMonth = report.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+        var fileName = $"prim-raporu-{reportMonth}.xlsx";
+
+        return File(excelExporter.Export(report),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
     }
 
     [HttpGet]

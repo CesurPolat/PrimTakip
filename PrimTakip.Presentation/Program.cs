@@ -1,6 +1,7 @@
 using PrimTakip.Application;
 using PrimTakip.Infrastructure;
 using PrimTakip.Infrastructure.Persistence.Seed;
+using PrimTakip.Presentation.Services;
 
 const string seedDemoFlag = "--seed-demo";
 const string seedPaginationDemoFlag = "--seed-pagination-demo";
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<MonthlyBonusExcelExporter>();
 builder.Services.AddApplication();
 
 var connectionString = builder.Configuration.GetConnectionString("PrimTakip")

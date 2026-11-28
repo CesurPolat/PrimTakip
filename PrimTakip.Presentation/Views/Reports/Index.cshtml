@@ -12,9 +12,13 @@
     var pagination = PaginationViewModel.Create(Model.Page, ("month", month), ("department", departmentFilter));
     int? detailPageNumber = Model.Page.PageNumber > 1 ? Model.Page.PageNumber : null;
 }
-<div class="screen-heading">
-    <h1>Aylık Prim Raporu</h1>
-    <p>Personel bazında net üretimi ve ödenecek primi inceleyin.</p>
+<div class="screen-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+        <h1>Aylık Prim Raporu</h1>
+        <p>Personel bazında net üretimi ve ödenecek primi inceleyin.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="ExportExcel" asp-route-month="@month"
+       asp-route-department="@departmentFilter">Excel’e Aktar</a>
 </div>
 
 <section class="card surface-card" aria-labelledby="monthly-report-title">
