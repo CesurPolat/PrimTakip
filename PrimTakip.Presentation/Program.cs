@@ -1,7 +1,6 @@
 using PrimTakip.Application;
 using PrimTakip.Infrastructure;
 using PrimTakip.Infrastructure.Persistence.Seed;
-using PrimTakip.Presentation.Services;
 
 const string seedDemoFlag = "--seed-demo";
 var seedDemo = args.Contains(seedDemoFlag, StringComparer.Ordinal);
@@ -14,8 +13,6 @@ builder.Services.AddApplication();
 var connectionString = builder.Configuration.GetConnectionString("PrimTakip")
     ?? throw new InvalidOperationException("PrimTakip bağlantı dizesi bulunamadı.");
 builder.Services.AddInfrastructure(connectionString);
-
-builder.Services.AddSingleton<DemoEmployeeDirectory>();
 
 var app = builder.Build();
 

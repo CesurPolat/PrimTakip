@@ -1,22 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using PrimTakip.Presentation.Models;
-using PrimTakip.Presentation.Services;
+using PrimTakip.Application.Services.Employees;
 using System.Diagnostics;
 
 namespace PrimTakip.Presentation.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly DemoEmployeeDirectory _employees;
+        private readonly IEmployeeService _employees;
 
-        public HomeController(DemoEmployeeDirectory employees)
+        public HomeController(IEmployeeService employees)
         {
             _employees = employees;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            return View(_employees.GetAll());
+            return View(await _employees.CountAsync(cancellationToken));
         }
 
         public IActionResult Privacy()

@@ -1,5 +1,5 @@
 @using System.Globalization
-@model List<EmployeeListItem>
+@model int
 
 @{
     ViewData["Title"] = "Genel Bakış";
@@ -22,7 +22,7 @@
         <div class="metric-marker metric-teal" aria-hidden="true"><span class="nav-glyph nav-glyph-people"></span></div>
         <div>
             <h2>Toplam personel</h2>
-            <p class="metric-value">@Model.Count</p>
+            <p class="metric-value">@Model</p>
         </div>
         <a asp-controller="Employees" asp-action="Index" class="metric-link" aria-label="Personel listesini aç">↗</a>
     </article>

@@ -27,6 +27,9 @@ public sealed class EmployeeRepository(AppDbContext context)
             cancellationToken);
     }
 
+    public Task<int> CountAsync(CancellationToken cancellationToken = default) =>
+        GetAll().CountAsync(cancellationToken);
+
     public Task<List<Employee>> ListAsync(
         string? search,
         Department? department,

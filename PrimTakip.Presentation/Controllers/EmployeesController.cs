@@ -1,26 +1,31 @@
-using System.Globalization;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using PrimTakip.Application.Exceptions;
+using PrimTakip.Application.Services.Employees;
 using PrimTakip.Domain.Enums;
 using PrimTakip.Presentation.Models;
-using PrimTakip.Presentation.Services;
 
 namespace PrimTakip.Presentation.Controllers;
 
-public class EmployeesController(DemoEmployeeDirectory employees) : Controller
+public class EmployeesController(IEmployeeService employees) : Controller
 {
-    private static readonly CompareInfo SearchComparer = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
-
     [HttpGet]
-    public IActionResult Index(string? search, Department? department)
+    public async Task<IActionResult> Index(string? search, Department? department, CancellationToken cancellationToken)
     {
-        var records = employees.GetAll();
-        var query = search?.Trim() ?? string.Empty;
-        var matches = records.Where(employee =>
-            (department is null || employee.Department == department) &&
-            (SearchComparer.IndexOf(employee.FullName, query, CompareOptions.IgnoreCase) >= 0 ||
-             SearchComparer.IndexOf(employee.RegistrationNumber, query, CompareOptions.IgnoreCase) >= 0));
+        if (!ModelState.IsValid)
+            return BadRequest("Geçerli bir bölüm seçin.");
 
-        return View(new EmployeeIndexViewModel(matches.ToList(), records.Count, query, department));
+        var query = search?.Trim() ?? string.Empty;
+        var records = await employees.ListAsync(query, department, cancellationToken);
+        var totalCount = query.Length == 0 && department is null
+            ? records.Count
+            : await employees.CountAsync(cancellationToken);
+
+        var items = records.Select(employee => new EmployeeListItem(
+            employee.Id, employee.RegistrationNumber, employee.FullName,
+            employee.Department, employee.HireDate)).ToList();
+
+        return View(new EmployeeIndexViewModel(items, totalCount, query, department));
     }
 
     [HttpGet]
@@ -28,42 +33,72 @@ public class EmployeesController(DemoEmployeeDirectory employees) : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(EmployeeFormViewModel form) => Save(null, form);
+    public Task<IActionResult> Create(EmployeeFormViewModel form, CancellationToken cancellationToken) =>
+        SaveAsync(null, form, cancellationToken);
 
     [HttpGet]
-    public IActionResult Edit(int id)
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
-        var employee = employees.Find(id);
-        if (employee is null)
-            return NotFound();
-
-        ViewData["EmployeeId"] = id;
-        return View(new EmployeeFormViewModel
+        try
         {
-            RegistrationNumber = employee.RegistrationNumber,
-            FullName = employee.FullName,
-            Department = employee.Department,
-            HireDate = employee.HireDate
-        });
+            var employee = await employees.GetByIdAsync(id, cancellationToken);
+            ViewData["EmployeeId"] = id;
+
+            return View(new EmployeeFormViewModel
+            {
+                RegistrationNumber = employee.RegistrationNumber,
+                FullName = employee.FullName,
+                Department = employee.Department,
+                HireDate = employee.HireDate
+            });
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Edit(int id, EmployeeFormViewModel form) => Save(id, form);
+    public Task<IActionResult> Edit(int id, EmployeeFormViewModel form, CancellationToken cancellationToken) =>
+        SaveAsync(id, form, cancellationToken);
 
-    private IActionResult Save(int? id, EmployeeFormViewModel form)
+    private async Task<IActionResult> SaveAsync(
+        int? id, EmployeeFormViewModel form, CancellationToken cancellationToken)
     {
-        if (id is int employeeId && employees.Find(employeeId) is null)
-            return NotFound();
-
         ViewData["EmployeeId"] = id;
         var view = id is null ? nameof(Create) : nameof(Edit);
+
         if (!ModelState.IsValid)
             return View(view, form);
 
-        if (!employees.TrySave(id, form))
+        var department = form.Department.GetValueOrDefault();
+
+        try
         {
-            ModelState.AddModelError(nameof(form.RegistrationNumber), "Bu sicil numarası zaten kullanılıyor.");
+            if (id is int employeeId)
+            {
+                await employees.UpdateAsync(employeeId,
+                    new(form.RegistrationNumber, form.FullName, department, form.HireDate), cancellationToken);
+            }
+            else
+            {
+                await employees.CreateAsync(
+                    new(form.RegistrationNumber, form.FullName, department, form.HireDate), cancellationToken);
+            }
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
+        catch (ConflictException exception)
+        {
+            ModelState.AddModelError(nameof(form.RegistrationNumber), exception.Message);
+            return View(view, form);
+        }
+        catch (ValidationException exception)
+        {
+            ModelState.AddModelError(string.Empty, exception.Message);
             return View(view, form);
         }
 

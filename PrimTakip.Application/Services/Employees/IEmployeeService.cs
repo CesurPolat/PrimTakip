@@ -10,6 +10,8 @@ public interface IEmployeeService
         Department? department = null,
         CancellationToken cancellationToken = default);
 
+    Task<int> CountAsync(CancellationToken cancellationToken = default);
+
     Task<EmployeeDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default);

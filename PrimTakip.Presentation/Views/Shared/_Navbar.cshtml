@@ -1,6 +1,10 @@
 <header class="app-topbar">
     <span class="topbar-label">Vardiya Prim Takip Sistemi</span>
-    <span class="demo-indicator" title="Personel değişiklikleri uygulama yeniden başlatılana kadar saklanır.">
-        <span aria-hidden="true"></span> Demo verisi
-    </span>
+    @if (ViewContext.RouteData.Values["controller"]?.ToString() == "Home" &&
+         ViewContext.RouteData.Values["action"]?.ToString() == "Index")
+    {
+        <span class="demo-indicator">
+            <span aria-hidden="true"></span> Örnek üretim ve prim verileri
+        </span>
+    }
 </header>

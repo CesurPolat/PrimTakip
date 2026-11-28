@@ -15,6 +15,8 @@ namespace PrimTakip.Application.Repositories
             int excludedEmployeeId,
             CancellationToken cancellationToken = default);
 
+        Task<int> CountAsync(CancellationToken cancellationToken = default);
+
         Task<List<Employee>> ListAsync(
             string? search,
             Department? department,

@@ -27,6 +27,9 @@ public sealed class EmployeeService(
         return mapper.Map<List<EmployeeDto>>(employeesFound);
     }
 
+    public Task<int> CountAsync(CancellationToken cancellationToken = default) =>
+        employees.CountAsync(cancellationToken);
+
     public async Task<EmployeeDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default) =>
@@ -108,6 +111,10 @@ public sealed class EmployeeService(
         if (hireDate is null)
             throw new ValidationException("İşe giriş tarihini girin.");
 
-        return (registrationNumber.Trim(), fullName.Trim(), hireDate.Value);
+        var cleanRegistrationNumber = registrationNumber.Trim();
+        if (cleanRegistrationNumber.Length > Employee.MaxRegistrationNumberLength)
+            throw new ValidationException($"Sicil numarası en fazla {Employee.MaxRegistrationNumberLength} karakter olabilir.");
+
+        return (cleanRegistrationNumber, fullName.Trim(), hireDate.Value);
     }
 }
