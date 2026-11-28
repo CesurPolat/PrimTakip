@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="PrimTakip.Application.Tests/PrimTakip.Application.Tests.csproj" />
   <Project Path="PrimTakip.Application/PrimTakip.Application.csproj" Id="4efe8a92-7d67-49ff-9c03-e36c7bf2d4b2" />
   <Project Path="PrimTakip.Domain.Tests/PrimTakip.Domain.Tests.csproj" />
   <Project Path="PrimTakip.Domain/PrimTakip.Domain.csproj" Id="a2c9a195-b1ca-43d3-affb-82b869792ef7" />
