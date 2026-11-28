@@ -1,3 +1,4 @@
+using AutoMapper;
 using System.ComponentModel.DataAnnotations;
 using PrimTakip.Application.DTOs.Employees;
 using PrimTakip.Application.Exceptions;
@@ -8,7 +9,10 @@ using PrimTakip.Domain.Enums;
 
 namespace PrimTakip.Application.Services;
 
-public sealed class EmployeeService(IEmployeeRepository employees, IUnitOfWork unitOfWork) : IEmployeeService
+public sealed class EmployeeService(
+    IEmployeeRepository employees,
+    IUnitOfWork unitOfWork,
+    IMapper mapper) : IEmployeeService
 {
     public async Task<List<EmployeeDto>> ListAsync(
         string? search = null,
@@ -20,13 +24,13 @@ public sealed class EmployeeService(IEmployeeRepository employees, IUnitOfWork u
 
         var employeesFound = await employees.ListAsync(
             string.IsNullOrWhiteSpace(search) ? null : search.Trim(), department, cancellationToken);
-        return employeesFound.Select(ToDto).ToList();
+        return mapper.Map<List<EmployeeDto>>(employeesFound);
     }
 
     public async Task<EmployeeDto> GetByIdAsync(
         int id,
         CancellationToken cancellationToken = default) =>
-        ToDto(await FindEmployeeAsync(id, cancellationToken));
+        mapper.Map<EmployeeDto>(await FindEmployeeAsync(id, cancellationToken));
 
     public async Task<EmployeeDto> CreateAsync(
         CreateEmployeeDto request,
@@ -52,7 +56,7 @@ public sealed class EmployeeService(IEmployeeRepository employees, IUnitOfWork u
 
         await unitOfWork.SaveChangesAsync();
 
-        return ToDto(employee);
+        return mapper.Map<EmployeeDto>(employee);
     }
 
     public async Task<EmployeeDto> UpdateAsync(
@@ -78,7 +82,7 @@ public sealed class EmployeeService(IEmployeeRepository employees, IUnitOfWork u
 
         await unitOfWork.SaveChangesAsync();
 
-        return ToDto(employee);
+        return mapper.Map<EmployeeDto>(employee);
     }
 
     private async Task<Employee> FindEmployeeAsync(
@@ -106,7 +110,4 @@ public sealed class EmployeeService(IEmployeeRepository employees, IUnitOfWork u
 
         return (registrationNumber.Trim(), fullName.Trim(), hireDate.Value);
     }
-
-    private static EmployeeDto ToDto(Employee employee) =>
-        new(employee.Id, employee.RegistrationNumber, employee.FullName, employee.Department, employee.HireDate);
 }

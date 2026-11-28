@@ -1,9 +1,11 @@
+using PrimTakip.Application.Mappings;
 using PrimTakip.Presentation.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddAutoMapper(configuration => configuration.AddProfile<EmployeeMappingProfile>());
 builder.Services.AddSingleton<DemoEmployeeDirectory>();
 
 var app = builder.Build();
