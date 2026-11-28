@@ -1,0 +1,52 @@
+@model BonusPolicyFormViewModel
+
+@{
+    ViewData["Title"] = "Genel Prim Ayarları";
+}
+
+<div class="screen-heading">
+    <h1>Genel Prim Ayarları</h1>
+    <p>Kaydedilen kurallar, geçmiş aylar dahil açılan tüm prim raporlarına uygulanır.</p>
+</div>
+
+<partial name="_PolicyNavigation" />
+
+<form asp-action="Index" method="post" class="card surface-card employee-form">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="row gx-4 gy-2">
+            <div class="col-sm-6">
+                <label asp-for="MaxDefectRatePercent" class="form-label"></label>
+                <input asp-for="MaxDefectRatePercent" inputmode="decimal" class="form-control" />
+                <span asp-validation-for="MaxDefectRatePercent" class="field-feedback"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="NightShiftBonusPercent" class="form-label"></label>
+                <input asp-for="NightShiftBonusPercent" inputmode="decimal" class="form-control" />
+                <span asp-validation-for="NightShiftBonusPercent" class="field-feedback"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="AdaptationPeriodDays" class="form-label"></label>
+                <input asp-for="AdaptationPeriodDays" min="0" class="form-control" />
+                <span asp-validation-for="AdaptationPeriodDays" class="field-feedback"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="AdaptationTargetPercent" class="form-label"></label>
+                <input asp-for="AdaptationTargetPercent" inputmode="decimal" class="form-control" />
+                <span asp-validation-for="AdaptationTargetPercent" class="field-feedback"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="MonthlyBonusLimit" class="form-label"></label>
+                <input asp-for="MonthlyBonusLimit" inputmode="decimal" class="form-control" />
+                <span asp-validation-for="MonthlyBonusLimit" class="field-feedback"></span>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary">Genel ayarları kaydet</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

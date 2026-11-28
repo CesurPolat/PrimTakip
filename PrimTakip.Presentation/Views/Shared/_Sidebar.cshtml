@@ -4,6 +4,7 @@
     var isEmployees = controller == "Employees";
     var isProductions = controller == "Productions";
     var isReports = controller == "Reports";
+    var isBonusPolicies = controller == "BonusPolicies";
 }
 <aside class="app-sidebar">
     <div class="sidebar-header">
@@ -37,6 +38,10 @@
         <a class="sidebar-link @(isReports ? "is-active" : null)" asp-controller="Reports" asp-action="Index"
            aria-current="@(isReports ? "page" : null)">
             <span class="nav-glyph nav-glyph-report" aria-hidden="true"></span> Aylık Prim Raporu
+        </a>
+        <a class="sidebar-link @(isBonusPolicies ? "is-active" : null)" asp-controller="BonusPolicies" asp-action="Index"
+           aria-current="@(isBonusPolicies ? "page" : null)">
+            <span class="nav-glyph nav-glyph-settings" aria-hidden="true">⚙&#xfe0e;</span> Prim Politikaları
         </a>
     </nav>
 </aside>

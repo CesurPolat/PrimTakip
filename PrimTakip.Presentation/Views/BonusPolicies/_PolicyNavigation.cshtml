@@ -1,0 +1,15 @@
+@{
+    var isDepartments = ViewContext.RouteData.Values["action"]?.ToString() == "Departments";
+}
+
+<nav aria-label="Prim politikası sayfaları" class="d-flex flex-wrap gap-2 mb-3">
+    <a class="btn btn-sm @(isDepartments ? "btn-outline-secondary" : "btn-outline-primary active")"
+       asp-action="Index" aria-current="@(!isDepartments ? "page" : null)">Genel ayarlar</a>
+    <a class="btn btn-sm @(isDepartments ? "btn-outline-primary active" : "btn-outline-secondary")"
+       asp-action="Departments" aria-current="@(isDepartments ? "page" : null)">Bölüm ayarları</a>
+</nav>
+
+@if (TempData["PolicyMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}

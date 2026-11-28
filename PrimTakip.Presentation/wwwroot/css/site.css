@@ -193,6 +193,13 @@ body {
     box-shadow: 0 3px currentColor, 0 6px currentColor;
 }
 
+.nav-glyph-settings {
+    display: inline-grid;
+    place-items: center;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
 .nav-glyph-people::before,
 .nav-glyph-people::after {
     position: absolute;

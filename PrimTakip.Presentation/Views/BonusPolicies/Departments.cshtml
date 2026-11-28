@@ -1,0 +1,44 @@
+@model DepartmentBonusSettingsViewModel
+
+@{
+    ViewData["Title"] = "Bölüm Prim Ayarları";
+}
+
+<div class="screen-heading">
+    <h1>Bölüm Prim Ayarları</h1>
+    <p>Her bölüm için vardiya hedefini ve hedef üzerindeki her adedin primini belirleyin.</p>
+</div>
+
+<partial name="_PolicyNavigation" />
+
+<form asp-action="Departments" method="post" class="card surface-card employee-form">
+    <div class="card-body">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            var department = EmployeeDepartments.Label(Model.Items[i].Department);
+
+            <fieldset class="row gx-4 gy-2 mb-2">
+                <legend class="section-title mb-2">@department</legend>
+                <input asp-for="Items[i].Department" type="hidden" />
+                <div class="col-sm-6">
+                    <label class="form-label" asp-for="Items[i].Target">Hedef (adet)</label>
+                    <input asp-for="Items[i].Target" min="1" class="form-control" />
+                    <span asp-validation-for="Items[i].Target" class="field-feedback"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" asp-for="Items[i].UnitBonus">Birim prim (₺)</label>
+                    <input asp-for="Items[i].UnitBonus" inputmode="decimal" class="form-control" />
+                    <span asp-validation-for="Items[i].UnitBonus" class="field-feedback"></span>
+                </div>
+            </fieldset>
+        }
+    </div>
+    <div class="card-footer d-flex justify-content-end">
+        <button type="submit" class="btn btn-primary">Bölüm ayarlarını kaydet</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
