@@ -178,8 +178,8 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("RegistrationNumber")
                         .IsRequired()
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)")
                         .UseCollation("Latin1_General_100_CI_AS_SC");
 
                     b.HasKey("Id");
