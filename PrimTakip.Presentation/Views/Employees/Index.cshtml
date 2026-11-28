@@ -1,0 +1,98 @@
+@using System.Globalization
+@model EmployeeIndexViewModel
+
+@{
+    ViewData["Title"] = "Personeller";
+    var turkish = CultureInfo.GetCultureInfo("tr-TR");
+    var hasFilters = Model.Search.Length > 0 || Model.Department.HasValue;
+    var departmentOptions = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
+        EmployeeDepartments.Options(), "Value", "Text", Model.Department.HasValue ? (int)Model.Department.Value : null);
+}
+<div class="screen-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+        <h1>Personeller</h1>
+        <p>Sicil, bölüm ve işe giriş bilgilerini görüntüleyin ve düzenleyin.</p>
+    </div>
+    <a class="btn btn-primary action-button" asp-action="Create">
+        <span class="action-plus" aria-hidden="true">+</span> Yeni personel
+    </a>
+</div>
+
+@if (TempData["EmployeeMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<section class="card surface-card" aria-labelledby="employee-list-title">
+    <div class="card-body employee-list-head">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <h2 id="employee-list-title" class="section-title mb-0">Personel listesi</h2>
+            <span class="count-chip">@Model.TotalCount kayıt</span>
+        </div>
+        <form asp-action="Index" method="get" class="filter-form">
+            <div class="filter-search">
+                <label class="form-label" for="search">Personel ara</label>
+                <div class="input-icon">
+                    <span class="input-icon-addon"><span class="search-icon" aria-hidden="true"></span></span>
+                    <input id="search" class="form-control" type="search" name="search" value="@Model.Search"
+                           placeholder="Ad soyad veya sicil no" />
+                </div>
+            </div>
+            <div class="filter-department">
+                <label class="form-label" for="department">Bölüm</label>
+                <select id="department" class="form-select" name="department" asp-items="departmentOptions">
+                    <option value="">Tüm bölümler</option>
+                </select>
+            </div>
+            <div class="d-flex gap-2 align-items-end">
+                <button class="btn btn-outline-primary" type="submit">Filtrele</button>
+                @if (hasFilters)
+                {
+                    <a class="btn btn-ghost-secondary" asp-action="Index">Temizle</a>
+                }
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Employees.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>@(hasFilters ? "Sonuç bulunamadı" : "Henüz personel kaydı yok")</h3>
+            <p>@(hasFilters ? "Aramayı veya bölüm filtresini değiştirin." : "Yeni personel ekleyerek başlayabilirsiniz.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive scrollable-table" role="region" aria-label="Personel tablosu" tabindex="0">
+            <table class="table table-vcenter roster-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Personel</th>
+                        <th scope="col">Sicil no</th>
+                        <th scope="col">Bölüm</th>
+                        <th scope="col">İşe giriş tarihi</th>
+                        <th scope="col" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in Model.Employees)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="roster-avatar team-@((int)employee.Department)" aria-hidden="true">@employee.Initials</span>
+                                    <span>@employee.FullName</span>
+                                </div>
+                            </th>
+                            <td><span class="registration-number">@employee.RegistrationNumber</span></td>
+                            <td><span class="team-pill team-@((int)employee.Department)">@EmployeeDepartments.Label(employee.Department)</span></td>
+                            <td><time datetime="@employee.HireDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@employee.HireDate.ToString("d MMMM yyyy", turkish)</time></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@employee.Id" aria-label="@employee.FullName kaydını düzenle">Düzenle</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="card-footer list-footer">@Model.TotalCount kayıttan @Model.Employees.Count gösteriliyor</div>
+</section>

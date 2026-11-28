@@ -1,0 +1,23 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = "Personeli düzenle";
+}
+<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Personeller</a>
+<div class="screen-heading form-heading">
+    <h1>Personeli düzenle</h1>
+    <p>Personelin güncel bilgilerini kaydedin.</p>
+</div>
+<form asp-action="Edit" asp-route-id="@ViewData["EmployeeId"]" method="post" class="card surface-card employee-form">
+    <div class="card-body">
+        <h2 class="section-title mb-3">Personel bilgileri</h2>
+        <partial name="_EmployeeForm" model="Model" />
+    </div>
+    <div class="card-footer d-flex flex-wrap justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Index">Vazgeç</a>
+        <button class="btn btn-primary" type="submit">Değişiklikleri kaydet</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

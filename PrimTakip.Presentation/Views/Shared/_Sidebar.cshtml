@@ -1,0 +1,32 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isHome = controller == "Home";
+    var isEmployees = controller == "Employees";
+}
+<aside class="app-sidebar">
+    <div class="sidebar-header">
+        <a class="app-brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>
+                <span class="brand-name">PrimTakip</span>
+                <span class="brand-caption">Vardiya prim yönetimi</span>
+            </span>
+        </a>
+        <button type="button" class="sidebar-toggle d-lg-none" data-bs-toggle="collapse"
+                data-bs-target="#primary-navigation" aria-controls="primary-navigation"
+                aria-expanded="false" aria-label="Ana menüyü aç veya kapat">
+            <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <nav id="primary-navigation" class="sidebar-nav collapse d-lg-block" aria-label="Ana menü">
+        <span class="sidebar-label">Çalışma Alanı</span>
+        <a class="sidebar-link @(isHome ? "is-active" : null)" asp-controller="Home" asp-action="Index"
+           aria-current="@(isHome ? "page" : null)">
+            <span class="nav-glyph nav-glyph-grid" aria-hidden="true"></span> Genel Bakış
+        </a>
+        <a class="sidebar-link @(isEmployees ? "is-active" : null)" asp-controller="Employees" asp-action="Index"
+           aria-current="@(isEmployees ? "page" : null)">
+            <span class="nav-glyph nav-glyph-people" aria-hidden="true"></span> Personeller
+        </a>
+    </nav>
+</aside>

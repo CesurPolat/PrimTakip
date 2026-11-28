@@ -1,21 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using PrimTakip.Presentation.Models;
+using PrimTakip.Presentation.Services;
 using System.Diagnostics;
 
 namespace PrimTakip.Presentation.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly ILogger<HomeController> _logger;
+        private readonly DemoEmployeeDirectory _employees;
 
-        public HomeController(ILogger<HomeController> logger)
+        public HomeController(DemoEmployeeDirectory employees)
         {
-            _logger = logger;
+            _employees = employees;
         }
 
         public IActionResult Index()
         {
-            return View();
+            return View(_employees.GetAll());
         }
 
         public IActionResult Privacy()

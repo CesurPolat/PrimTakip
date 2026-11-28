@@ -1,8 +1,129 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+@using System.Globalization
+@model List<EmployeeListItem>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@{
+    ViewData["Title"] = "Genel Bakış";
+    var turkish = CultureInfo.GetCultureInfo("tr-TR");
+    var today = DateTime.Today;
+    var recentDays = Enumerable.Range(-6, 7).Select(offset => today.AddDays(offset).ToString("d MMM", turkish));
+}
+<div class="screen-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
+    <div>
+        <h1>Genel Bakış</h1>
+        <p>Personel, üretim ve prim özetini tek ekranda takip edin.</p>
+    </div>
+    <time class="date-chip" datetime="@today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">
+        <span class="calendar-icon" aria-hidden="true"></span> @today.ToString("d MMMM yyyy, dddd", turkish)
+    </time>
 </div>
+
+<section class="metrics-grid mb-4" aria-label="Özet göstergeler">
+    <article class="card surface-card metric-card">
+        <div class="metric-marker metric-teal" aria-hidden="true"><span class="nav-glyph nav-glyph-people"></span></div>
+        <div>
+            <h2>Toplam personel</h2>
+            <p class="metric-value">@Model.Count</p>
+        </div>
+        <a asp-controller="Employees" asp-action="Index" class="metric-link" aria-label="Personel listesini aç">↗</a>
+    </article>
+    <article class="card surface-card metric-card">
+        <div class="metric-marker metric-blue" aria-hidden="true"><span class="metric-bars"><i></i><i></i><i></i></span></div>
+        <div>
+            <h2>Bugünkü net üretim</h2>
+            <p class="metric-value">12.860 <span>adet</span></p>
+        </div>
+    </article>
+    <article class="card surface-card metric-card">
+        <div class="metric-marker metric-amber" aria-hidden="true">₺</div>
+        <div>
+            <h2>Bu ayki toplam prim</h2>
+            <p class="metric-value">18.640,00 <span>₺</span></p>
+        </div>
+    </article>
+</section>
+
+<div class="analytics-grid mb-4">
+    <section class="card surface-card" aria-labelledby="department-title">
+        <div class="panel-header">
+            <div>
+                <h2 id="department-title" class="section-title">Bölüm bazlı üretim</h2>
+                <p>Son 7 gün</p>
+            </div>
+        </div>
+        <div class="department-summary">
+            <div class="donut" aria-hidden="true">
+                <div><strong>76.460</strong><span>net adet</span></div>
+            </div>
+            <dl class="department-legend">
+                <div><dt><i class="legend-dot legend-teal"></i> Kesim</dt><dd>32.880</dd></div>
+                <div><dt><i class="legend-dot legend-blue"></i> Dikim</dt><dd>25.470</dd></div>
+                <div><dt><i class="legend-dot legend-amber"></i> Paketleme</dt><dd>18.110</dd></div>
+            </dl>
+        </div>
+    </section>
+
+    <section class="card surface-card" aria-labelledby="chart-title">
+        <div class="panel-header">
+            <div>
+                <h2 id="chart-title" class="section-title">Günlük net üretim</h2>
+                <p>Son 7 gün · adet</p>
+            </div>
+            <span class="chart-trend" title="İlk güne göre artış">+%36</span>
+        </div>
+        <div class="trend-chart">
+            <canvas id="production-trend" role="img"
+                    aria-label="Son yedi günlük net üretim sırasıyla 9.460, 10.240, 9.820, 11.480, 10.770, 11.830 ve 12.860 adet."
+                    data-day-labels="@(string.Join("|", recentDays))"></canvas>
+        </div>
+    </section>
+</div>
+
+<section class="card surface-card" aria-labelledby="recent-production-title">
+    <div class="panel-header">
+        <div>
+            <h2 id="recent-production-title" class="section-title">Son üretim kayıtları</h2>
+            <p>Son kaydedilen vardiyalar</p>
+        </div>
+    </div>
+    <div class="table-responsive scrollable-table" role="region" aria-label="Üretim kayıtları tablosu" tabindex="0">
+        <table class="table table-vcenter roster-table production-table">
+            <thead>
+                <tr>
+                    <th scope="col">Personel</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Bölüm</th>
+                    <th scope="col">Vardiya</th>
+                    <th scope="col" class="text-end">Net üretim</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Ahmet Yılmaz</th>
+                    <td>@today.ToString("d MMM yyyy", turkish)</td>
+                    <td><span class="team-pill team-1">Kesim</span></td>
+                    <td>Gündüz</td>
+                    <td class="text-end production-number">1.280 <span>adet</span></td>
+                </tr>
+                <tr>
+                    <th scope="row">Zeynep Demir</th>
+                    <td>@today.ToString("d MMM yyyy", turkish)</td>
+                    <td><span class="team-pill team-2">Dikim</span></td>
+                    <td>Gündüz</td>
+                    <td class="text-end production-number">960 <span>adet</span></td>
+                </tr>
+                <tr>
+                    <th scope="row">Mehmet Arslan</th>
+                    <td>@today.AddDays(-1).ToString("d MMM yyyy", turkish)</td>
+                    <td><span class="team-pill team-3">Paketleme</span></td>
+                    <td>Gece</td>
+                    <td class="text-end production-number">1.540 <span>adet</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/chart.js/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

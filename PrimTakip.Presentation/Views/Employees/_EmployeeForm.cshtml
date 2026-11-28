@@ -1,0 +1,27 @@
+@model EmployeeFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row gx-4 gy-2">
+    <div class="col-sm-5">
+        <label asp-for="RegistrationNumber" class="form-label"></label>
+        <input asp-for="RegistrationNumber" class="form-control" placeholder="SN-1007" />
+        <span asp-validation-for="RegistrationNumber" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-7">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Örn. Deniz Yılmaz" />
+        <span asp-validation-for="FullName" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-5">
+        <label asp-for="Department" class="form-label"></label>
+        <select asp-for="Department" asp-items="EmployeeDepartments.Options()" class="form-select">
+            <option value="">Bölüm seçin</option>
+        </select>
+        <span asp-validation-for="Department" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-7">
+        <label asp-for="HireDate" class="form-label"></label>
+        <input asp-for="HireDate" asp-format="{0:yyyy-MM-dd}" type="date" class="form-control" />
+        <span asp-validation-for="HireDate" class="field-feedback"></span>
+    </div>
+</div>
