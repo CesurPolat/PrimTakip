@@ -7,7 +7,7 @@ using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
 using PrimTakip.Domain.Enums;
 
-namespace PrimTakip.Application.Services;
+namespace PrimTakip.Application.Services.Employees;
 
 public sealed class EmployeeService(
     IEmployeeRepository employees,

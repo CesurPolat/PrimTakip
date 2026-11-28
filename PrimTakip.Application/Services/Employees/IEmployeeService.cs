@@ -1,7 +1,7 @@
 using PrimTakip.Application.DTOs.Employees;
 using PrimTakip.Domain.Enums;
 
-namespace PrimTakip.Application.Services;
+namespace PrimTakip.Application.Services.Employees;
 
 public interface IEmployeeService
 {
