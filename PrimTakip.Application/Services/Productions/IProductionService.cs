@@ -28,4 +28,8 @@ public interface IProductionService
         CancellationToken cancellationToken = default);
 
     Task DeleteAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<List<ProductionRecordDto>> ListDeletedAsync(CancellationToken cancellationToken = default);
+
+    Task RestoreAsync(int id, CancellationToken cancellationToken = default);
 }

@@ -89,6 +89,31 @@ public sealed class ProductionService(
         await unitOfWork.SaveChangesAsync();
     }
 
+    public async Task<List<ProductionRecordDto>> ListDeletedAsync(CancellationToken cancellationToken = default) =>
+        mapper.Map<List<ProductionRecordDto>>(await records.ListDeletedAsync(cancellationToken));
+
+    public async Task RestoreAsync(int id, CancellationToken cancellationToken = default)
+    {
+        await unitOfWork.ExecuteSerializableAsync(async () =>
+        {
+            var record = await records.GetDeletedWithEmployeeAsync(id, cancellationToken)
+                ?? throw new NotFoundException("Çöp kutusunda bu üretim kaydı bulunamadı.");
+
+            if (record.Employee.IsDeleted)
+                throw new DomainException("Bu üretim kaydını geri yüklemeden önce personeli geri yükleyin.");
+
+            record.ValidateForHireDate(record.Employee.HireDate);
+            if (await records.ExistsAsync(record.EmployeeId, record.Date, record.Shift, cancellationToken))
+                throw new ConflictException("Bu personel için aynı tarih ve vardiyada aktif bir üretim kaydı var.");
+
+            record.IsDeleted = false;
+            if (!records.Update(record))
+                throw new InvalidOperationException("Üretim kaydı geri yüklenemedi.");
+
+            return await unitOfWork.SaveChangesAsync();
+        }, cancellationToken);
+    }
+
     private static void ValidateShift(ShiftType? shift)
     {
         if (shift.HasValue && !Enum.IsDefined(shift.Value))

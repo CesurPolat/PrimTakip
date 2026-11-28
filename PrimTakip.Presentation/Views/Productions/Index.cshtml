@@ -15,9 +15,12 @@
         <h1>Üretim Kayıtları</h1>
         <p>Personelin vardiya bazlı üretim ve hata adetlerini görüntüleyin.</p>
     </div>
-    <a class="btn btn-primary action-button" asp-action="Create">
-        <span class="action-plus" aria-hidden="true">+</span> Yeni üretim kaydı
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Trash">Çöp kutusu</a>
+        <a class="btn btn-primary action-button" asp-action="Create">
+            <span class="action-plus" aria-hidden="true">+</span> Yeni üretim kaydı
+        </a>
+    </div>
 </div>
 
 @if (TempData["ProductionMessage"] is string message)

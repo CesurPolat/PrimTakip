@@ -1,0 +1,72 @@
+@using System.Globalization
+@using PrimTakip.Application.DTOs.Productions
+@model List<ProductionRecordDto>
+
+@{
+    ViewData["Title"] = "Üretim Çöp Kutusu";
+    var turkish = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Üretim Kayıtları</a>
+<div class="screen-heading">
+    <h1>Üretim Çöp Kutusu</h1>
+    <p>Silinen üretim kayıtlarını geri yükleyebilirsiniz.</p>
+</div>
+
+@if (TempData["ProductionMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+@if (TempData["ProductionError"] is string error)
+{
+    <div class="alert alert-danger" role="alert">@error</div>
+}
+
+<section class="card surface-card" aria-labelledby="production-trash-title">
+    <div class="card-body employee-list-head d-flex flex-wrap align-items-center gap-2">
+        <h2 id="production-trash-title" class="section-title mb-0">Silinen üretim kayıtları</h2>
+        <span class="count-chip">@Model.Count kayıt</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>Çöp kutusu boş</h3>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive scrollable-table" role="region" aria-label="Silinen üretim kayıtları tablosu" tabindex="0">
+            <table class="table table-vcenter roster-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Personel</th>
+                        <th scope="col">Tarih</th>
+                        <th scope="col">Vardiya</th>
+                        <th scope="col" class="text-end">Net üretim</th>
+                        <th scope="col" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model)
+                    {
+                        <tr>
+                            <th scope="row">
+                                @record.EmployeeFullName
+                                <span class="registration-number">@record.EmployeeRegistrationNumber</span>
+                            </th>
+                            <td><time datetime="@record.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@record.Date.ToString("d MMM yyyy", turkish)</time></td>
+                            <td>@ProductionShifts.Label(record.Shift)</td>
+                            <td class="text-end production-number">@record.NetQuantity.ToString("N0", turkish)</td>
+                            <td class="text-end">
+                                <form asp-action="Restore" asp-route-id="@record.Id" method="post">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Geri yükle</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

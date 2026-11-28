@@ -24,6 +24,18 @@ public sealed class ProductionRepository(AppDbContext context)
     public Task<ProductionRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default) =>
         GetAll().Include(record => record.Employee).FirstOrDefaultAsync(record => record.Id == id, cancellationToken);
 
+    public Task<ProductionRecord?> GetDeletedWithEmployeeAsync(int id, CancellationToken cancellationToken = default) =>
+        Table.Include(record => record.Employee)
+            .FirstOrDefaultAsync(record => record.Id == id && record.IsDeleted, cancellationToken);
+
+    public Task<List<ProductionRecord>> ListDeletedAsync(CancellationToken cancellationToken = default) =>
+        Table.AsNoTracking()
+            .Where(record => record.IsDeleted)
+            .Include(record => record.Employee)
+            .OrderByDescending(record => record.ModifiedDate)
+            .ThenByDescending(record => record.Id)
+            .ToListAsync(cancellationToken);
+
     public Task<DateOnly?> GetEarliestDateAsync(int employeeId, CancellationToken cancellationToken = default) =>
         GetWhere(record => record.EmployeeId == employeeId)
             .MinAsync(record => (DateOnly?)record.Date, cancellationToken);

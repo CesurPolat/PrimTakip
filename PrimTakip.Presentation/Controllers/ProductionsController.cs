@@ -96,6 +96,38 @@ public class ProductionsController(IProductionService production, IEmployeeServi
             new { search, date = date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), shift = (int?)shift, pageNumber, pageSize = PaginationViewModel.NormalizePageSize(pageSize) });
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Trash(CancellationToken cancellationToken) =>
+        View(await production.ListDeletedAsync(cancellationToken));
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Restore(int id, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        try
+        {
+            await production.RestoreAsync(id, cancellationToken);
+            TempData["ProductionMessage"] = "Üretim kaydı geri yüklendi.";
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
+        catch (DomainException exception)
+        {
+            TempData["ProductionError"] = exception.Message;
+        }
+        catch (ConflictException exception)
+        {
+            TempData["ProductionError"] = exception.Message;
+        }
+
+        return RedirectToAction(nameof(Trash));
+    }
+
     private async Task<IActionResult> SaveAsync(
         int? id, ProductionFormViewModel form, CancellationToken cancellationToken)
     {

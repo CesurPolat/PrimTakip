@@ -18,6 +18,10 @@ namespace PrimTakip.Application.Repositories
 
         Task<ProductionRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
 
+        Task<ProductionRecord?> GetDeletedWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
+
+        Task<List<ProductionRecord>> ListDeletedAsync(CancellationToken cancellationToken = default);
+
         Task<DateOnly?> GetEarliestDateAsync(int employeeId, CancellationToken cancellationToken = default);
 
         Task<List<ProductionTotalsDto>> GetNetTotalsAsync(
