@@ -10,7 +10,8 @@ public sealed class DailyBonusDetailDto(
     int? defectiveQuantity = null,
     DailyBonusResult? result = null,
     decimal maxDefectRate = 0,
-    decimal adaptationTargetMultiplier = 1)
+    decimal adaptationTargetMultiplier = 1,
+    Department? department = null)
 {
     public DateOnly Date { get; } = date;
     public ShiftType? Shift { get; } = shift;
@@ -19,4 +20,5 @@ public sealed class DailyBonusDetailDto(
     public DailyBonusResult? Result { get; } = result;
     public decimal MaxDefectRate { get; } = maxDefectRate;
     public decimal AdaptationTargetMultiplier { get; } = adaptationTargetMultiplier;
+    public Department? Department { get; } = department;
 }

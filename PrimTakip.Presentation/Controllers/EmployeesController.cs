@@ -167,7 +167,7 @@ public class EmployeesController(IEmployeeService employees) : Controller
             ModelState.AddModelError(nameof(form.RegistrationNumber), exception.Message);
             return View(view, form);
         }
-        catch (ValidationException exception)
+        catch (Exception exception) when (exception is ValidationException or ConcurrentWriteException)
         {
             ModelState.AddModelError(string.Empty, exception.Message);
             return View(view, form);

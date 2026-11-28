@@ -2,12 +2,24 @@
 
 <div asp-validation-summary="ModelOnly" class="validation-feedback text-danger" role="alert"></div>
 <div class="row gx-4 gy-2">
-    <div class="col-12">
+    <div class="col-sm-6">
         <label asp-for="EmployeeId" class="form-label"></label>
-        <select asp-for="EmployeeId" asp-items="Model.Employees" class="form-select">
+        <select asp-for="EmployeeId" class="form-select">
             <option value="">Personel seçin</option>
+            @foreach (var employee in Model.Employees)
+            {
+                <option value="@employee.Id" data-department="@((int)employee.Department)">@employee.Label</option>
+            }
         </select>
         <span asp-validation-for="EmployeeId" class="field-feedback"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="Department" class="form-label"></label>
+        <select asp-for="Department" asp-items="EmployeeDepartments.Options()" class="form-select" aria-describedby="production-department-help">
+            <option value="">Varsayılan bölümü kullan</option>
+        </select>
+        <div class="form-hint" id="production-department-help">Prim hesabında bu vardiya için seçilen bölüm kullanılır.</div>
+        <span asp-validation-for="Department" class="field-feedback"></span>
     </div>
     <div class="col-sm-6">
         <label asp-for="Date" class="form-label"></label>

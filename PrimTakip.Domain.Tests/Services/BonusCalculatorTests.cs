@@ -129,6 +129,46 @@ public sealed class BonusCalculatorTests
         Assert.Equal(0m, result.FinalBonus);
     }
 
+    [Fact]
+    public void CalculateDaily_UsesProductionSnapshotAfterEmployeeChanges()
+    {
+        var employee = new Employee
+        {
+            Id = 1,
+            Department = Department.Sewing,
+            HireDate = ProductionDate.AddDays(-60)
+        };
+        var production = new ProductionRecord
+        {
+            EmployeeId = employee.Id,
+            Department = Department.Cutting,
+            EmployeeHireDate = ProductionDate.AddDays(-10),
+            Date = ProductionDate,
+            Shift = ShiftType.Day,
+            ProducedQuantity = 500
+        };
+        var rule = new DepartmentBonusPolicy { Department = Department.Cutting, Target = 400, UnitBonus = 0.80m };
+
+        var result = calculator.CalculateDaily(employee, production, policy, rule);
+
+        Assert.True(result.IsAdaptationPeriod);
+        Assert.Equal(280m, result.Target);
+        Assert.Equal(176m, result.BonusAmount);
+    }
+
+    [Fact]
+    public void CalculateMonthly_HandlesMaximumAcceptedBonusInputs()
+    {
+        policy.NightShiftMultiplier = 11m;
+        var daily = CalculateDaily(int.MaxValue, shift: ShiftType.Night, unitBonus: 1_000_000m);
+
+        var result = calculator.CalculateMonthly(Enumerable.Repeat(daily, 62), policy);
+
+        Assert.Equal(23_622_315_717_000_000m, daily.BonusAmount);
+        Assert.Equal(1_464_583_574_454_000_000m, result.RawBonus);
+        Assert.Equal(5000m, result.FinalBonus);
+    }
+
     private DailyBonusResult CalculateDaily(
         int produced, int defective = 0, Department department = Department.Cutting,
         ShiftType shift = ShiftType.Day, int daysSinceHire = 60, decimal? unitBonus = null)
@@ -151,6 +191,8 @@ public sealed class BonusCalculatorTests
         var record = new ProductionRecord
         {
             EmployeeId = employee.Id,
+            Department = employee.Department,
+            EmployeeHireDate = employee.HireDate,
             Date = ProductionDate,
             Shift = shift,
             ProducedQuantity = produced,

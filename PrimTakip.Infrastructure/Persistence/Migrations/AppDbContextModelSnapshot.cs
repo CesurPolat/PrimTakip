@@ -213,6 +213,12 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
                     b.Property<int>("DefectiveQuantity")
                         .HasColumnType("int");
 
+                    b.Property<int>("Department")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("EmployeeHireDate")
+                        .HasColumnType("date");
+
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
@@ -237,6 +243,8 @@ namespace PrimTakip.Infrastructure.Persistence.Migrations
 
                     b.ToTable("ProductionRecords", null, t =>
                         {
+                            t.HasCheckConstraint("CK_ProductionRecords_Department", "[Department] IN (1, 2, 3)");
+
                             t.HasCheckConstraint("CK_ProductionRecords_Quantities", "[ProducedQuantity] >= 0 AND [DefectiveQuantity] >= 0 AND [DefectiveQuantity] <= [ProducedQuantity]");
 
                             t.HasCheckConstraint("CK_ProductionRecords_Shift", "[Shift] IN (1, 2)");

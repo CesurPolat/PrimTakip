@@ -15,6 +15,7 @@ public sealed class ProductionRecordConfiguration : IEntityTypeConfiguration<Pro
             table.HasCheckConstraint("CK_ProductionRecords_Quantities",
                 "[ProducedQuantity] >= 0 AND [DefectiveQuantity] >= 0 AND [DefectiveQuantity] <= [ProducedQuantity]");
             table.HasCheckConstraint("CK_ProductionRecords_Shift", "[Shift] IN (1, 2)");
+            table.HasCheckConstraint("CK_ProductionRecords_Department", "[Department] IN (1, 2, 3)");
         });
 
         builder.HasOne(record => record.Employee)

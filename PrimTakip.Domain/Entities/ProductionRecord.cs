@@ -8,6 +8,8 @@ namespace PrimTakip.Domain.Entities
     public class ProductionRecord : BaseEntity
     {
         public int EmployeeId { get; set; }
+        public Department Department { get; set; }
+        public DateOnly EmployeeHireDate { get; set; }
         public DateOnly Date { get; set; }
         public ShiftType Shift { get; set; }
         public int ProducedQuantity { get; set; }

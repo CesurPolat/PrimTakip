@@ -54,6 +54,8 @@ public sealed class PaginationDemoSeeder(AppDbContext context)
             context.ProductionRecords.Add(new ProductionRecord
             {
                 Employee = employee,
+                Department = employee.Department,
+                EmployeeHireDate = employee.HireDate,
                 Date = ProductionDate,
                 Shift = ShiftType.Day,
                 ProducedQuantity = 500

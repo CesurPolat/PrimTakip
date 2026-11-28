@@ -80,6 +80,7 @@
                         <th scope="col">Personel</th>
                         <th scope="col">Tarih</th>
                         <th scope="col">Vardiya</th>
+                        <th scope="col">Çalışılan bölüm</th>
                         <th scope="col" class="text-end">Üretilen</th>
                         <th scope="col" class="text-end">Hatalı</th>
                         <th scope="col" class="text-end">Net üretim</th>
@@ -96,6 +97,7 @@
                             </th>
                             <td><time datetime="@record.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@record.Date.ToString("d MMMM yyyy", turkish)</time></td>
                             <td><span class="team-pill @(record.Shift == ShiftType.Day ? "team-1" : "team-2")">@ProductionShifts.Label(record.Shift)</span></td>
+                            <td><span class="team-pill team-@((int)record.Department)">@EmployeeDepartments.Label(record.Department)</span></td>
                             <td class="text-end">@record.ProducedQuantity.ToString("N0", turkish)</td>
                             <td class="text-end">@record.DefectiveQuantity.ToString("N0", turkish)</td>
                             <td class="text-end production-number">@record.NetQuantity.ToString("N0", turkish)</td>

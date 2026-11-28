@@ -68,6 +68,8 @@ public sealed class ProductionService(
 
             record.EmployeeId = updated.EmployeeId;
             record.Employee = updated.Employee;
+            record.Department = updated.Department;
+            record.EmployeeHireDate = updated.EmployeeHireDate;
             record.Date = updated.Date;
             record.Shift = updated.Shift;
             record.ProducedQuantity = updated.ProducedQuantity;
@@ -132,6 +134,9 @@ public sealed class ProductionService(
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
 
+        if (request.Department.HasValue && !Enum.IsDefined(request.Department.Value))
+            throw new DomainException("Geçerli bir çalışılan bölüm seçin.");
+
         var employee = existing?.EmployeeId == request.EmployeeId
             ? existing.Employee
             : await employees.GetById(request.EmployeeId);
@@ -139,16 +144,22 @@ public sealed class ProductionService(
         if (employee is null)
             throw new DomainException("Aktif bir personel seçin.");
 
+        var snapshot = existing?.EmployeeId == employee.Id ? existing : null;
         var record = new ProductionRecord
         {
             EmployeeId = employee.Id,
             Employee = employee,
+            Department = request.Department ?? snapshot?.Department ?? employee.Department,
+            EmployeeHireDate = snapshot?.EmployeeHireDate ?? employee.HireDate,
             Date = request.Date,
             Shift = request.Shift,
             ProducedQuantity = request.ProducedQuantity,
             DefectiveQuantity = request.DefectiveQuantity
         };
-        record.ValidateForHireDate(employee.HireDate);
+        var earliestAllowed = record.EmployeeHireDate > employee.HireDate
+            ? record.EmployeeHireDate
+            : employee.HireDate;
+        record.ValidateForHireDate(earliestAllowed);
 
         var duplicate = existing is null
             ? await records.ExistsAsync(employee.Id, record.Date, record.Shift, cancellationToken)

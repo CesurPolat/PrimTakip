@@ -10,6 +10,7 @@ public sealed class ProductionRecordDto
     public string EmployeeRegistrationNumber { get; }
     public DateOnly Date { get; }
     public ShiftType Shift { get; }
+    public Department Department { get; }
     public int ProducedQuantity { get; }
     public int DefectiveQuantity { get; }
 
@@ -23,7 +24,8 @@ public sealed class ProductionRecordDto
         DateOnly date,
         ShiftType shift,
         int producedQuantity,
-        int defectiveQuantity)
+        int defectiveQuantity,
+        Department department)
     {
         Id = id;
         EmployeeId = employeeId;
@@ -33,5 +35,6 @@ public sealed class ProductionRecordDto
         Shift = shift;
         ProducedQuantity = producedQuantity;
         DefectiveQuantity = defectiveQuantity;
+        Department = department;
     }
 }

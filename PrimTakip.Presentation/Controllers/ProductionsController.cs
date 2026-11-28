@@ -1,6 +1,5 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using PrimTakip.Application.DTOs.Productions;
 using PrimTakip.Application.Exceptions;
 using PrimTakip.Application.Services.Employees;
@@ -54,6 +53,7 @@ public class ProductionsController(IProductionService production, IEmployeeServi
             var form = new ProductionFormViewModel
             {
                 EmployeeId = record.EmployeeId,
+                Department = record.Department,
                 Date = record.Date,
                 Shift = record.Shift,
                 ProducedQuantity = record.ProducedQuantity,
@@ -116,11 +116,7 @@ public class ProductionsController(IProductionService production, IEmployeeServi
         {
             return NotFound();
         }
-        catch (DomainException exception)
-        {
-            TempData["ProductionError"] = exception.Message;
-        }
-        catch (ConflictException exception)
+        catch (Exception exception) when (exception is DomainException or ConflictException or ConcurrentWriteException)
         {
             TempData["ProductionError"] = exception.Message;
         }
@@ -140,7 +136,8 @@ public class ProductionsController(IProductionService production, IEmployeeServi
                     form.Date!.Value,
                     form.Shift!.Value,
                     form.ProducedQuantity!.Value,
-                    form.DefectiveQuantity!.Value);
+                    form.DefectiveQuantity!.Value,
+                    form.Department);
 
                 if (id is int recordId)
                     await production.UpdateAsync(recordId, request, cancellationToken);
@@ -154,11 +151,7 @@ public class ProductionsController(IProductionService production, IEmployeeServi
             {
                 return NotFound();
             }
-            catch (DomainException exception)
-            {
-                ModelState.AddModelError(string.Empty, exception.Message);
-            }
-            catch (ConflictException exception)
+            catch (Exception exception) when (exception is DomainException or ConflictException or ConcurrentWriteException)
             {
                 ModelState.AddModelError(string.Empty, exception.Message);
             }
@@ -182,15 +175,15 @@ public class ProductionsController(IProductionService production, IEmployeeServi
         string view, ProductionFormViewModel form, ProductionRecordDto? original, CancellationToken cancellationToken)
     {
         var activeEmployees = await employees.ListAsync(cancellationToken: cancellationToken);
-        form.Employees = activeEmployees.Select(employee => new SelectListItem(
-            $"{employee.FullName} ({employee.RegistrationNumber})",
-            employee.Id.ToString(CultureInfo.InvariantCulture))).ToList();
+        form.Employees = activeEmployees.Select(employee => new ProductionEmployeeOption(
+            employee.Id, $"{employee.FullName} ({employee.RegistrationNumber})",
+            original?.EmployeeId == employee.Id ? original.Department : employee.Department)).ToList();
 
         if (original is not null && activeEmployees.All(employee => employee.Id != original.EmployeeId))
         {
-            form.Employees.Add(new SelectListItem(
-                $"{original.EmployeeFullName} ({original.EmployeeRegistrationNumber}) – arşivde",
-                original.EmployeeId.ToString(CultureInfo.InvariantCulture)));
+            form.Employees.Add(new ProductionEmployeeOption(
+                original.EmployeeId, $"{original.EmployeeFullName} ({original.EmployeeRegistrationNumber}) – arşivde",
+                original.Department));
         }
 
         ViewData["ProductionId"] = original?.Id;

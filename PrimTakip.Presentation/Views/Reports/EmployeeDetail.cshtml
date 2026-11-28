@@ -100,6 +100,7 @@
                 <tr>
                     <th scope="col">Tarih</th>
                     <th scope="col">Vardiya</th>
+                    <th scope="col">Bölüm</th>
                     <th scope="col" class="text-end">Üretilen</th>
                     <th scope="col" class="text-end">Hatalı</th>
                     <th scope="col" class="text-end">Net</th>
@@ -116,6 +117,7 @@
                             <time datetime="@day.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@day.Date.ToString("d MMMM", turkish)</time>
                         </th>
                         <td>@(day.Shift is ShiftType shift ? ProductionShifts.Label(shift) : "—")</td>
+                        <td>@(day.Department is Department dayDepartment ? EmployeeDepartments.Label(dayDepartment) : "—")</td>
                         <td class="text-end">@(day.ProducedQuantity?.ToString("N0", turkish) ?? "—")</td>
                         <td class="text-end">@(day.DefectiveQuantity?.ToString("N0", turkish) ?? "—")</td>
                         <td class="text-end">@(day.Result?.NetQuantity.ToString("N0", turkish) ?? "—")</td>

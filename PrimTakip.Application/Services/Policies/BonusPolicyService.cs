@@ -13,7 +13,8 @@ public sealed class BonusPolicyService(
     IUnitOfWork unitOfWork) : IBonusPolicyService
 {
     private const decimal MaxMoney = 9999999999999999.99m;
-    private const decimal MaxMultiplier = 99999.9999m;
+    private const decimal MaxNightShiftMultiplier = 11m;
+    private const decimal MaxUnitBonus = 1_000_000m;
 
     public async Task<BonusPolicySettingsDto> GetGeneralAsync(CancellationToken cancellationToken = default)
     {
@@ -68,6 +69,8 @@ public sealed class BonusPolicyService(
                 throw new ValidationException("Bölüm hedefi sıfırdan büyük olmalı.");
 
             ValidateMoney(item.UnitBonus, "Birim prim");
+            if (item.UnitBonus > MaxUnitBonus)
+                throw new ValidationException("Birim prim en fazla 1.000.000 TL olabilir.");
         }
 
         var policies = await GetLatestDepartmentPoliciesAsync(cancellationToken);
@@ -107,10 +110,10 @@ public sealed class BonusPolicyService(
         if (settings.MaxDefectRate is < 0 or > 1 || decimal.Round(settings.MaxDefectRate, 4) != settings.MaxDefectRate)
             throw new ValidationException("Hata oranı %0 ile %100 arasında ve en fazla iki ondalık basamaklı olmalı.");
 
-        if (settings.NightShiftMultiplier is < 1 or > MaxMultiplier ||
+        if (settings.NightShiftMultiplier is < 1 or > MaxNightShiftMultiplier ||
             decimal.Round(settings.NightShiftMultiplier, 4) != settings.NightShiftMultiplier)
         {
-            throw new ValidationException("Gece vardiyası ek primi sıfır veya pozitif ve en fazla iki ondalık basamaklı olmalı.");
+            throw new ValidationException("Gece vardiyası ek primi %0 ile %1000 arasında ve en fazla iki ondalık basamaklı olmalı.");
         }
 
         if (settings.AdaptationPeriodDays < 0)

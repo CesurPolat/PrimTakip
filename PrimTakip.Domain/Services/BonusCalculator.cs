@@ -24,7 +24,7 @@ namespace PrimTakip.Domain.Services
                     / production.ProducedQuantity;
 
             int daysSinceHire = production.Date.DayNumber
-                - employee.HireDate.DayNumber;
+                - production.EmployeeHireDate.DayNumber;
 
             bool isAdaptationPeriod =
                 daysSinceHire < bonusPolicy.AdaptationPeriodDays;
@@ -123,11 +123,11 @@ namespace PrimTakip.Domain.Services
                 throw new DomainException(
                     "Üretim kaydı personele ait değil.");
 
-            if (employee.Department != departmentPolicy.Department)
+            if (production.Department != departmentPolicy.Department)
                 throw new DomainException(
                     "Personel ve bölüm politikası uyuşmuyor.");
 
-            production.ValidateForHireDate(employee.HireDate);
+            production.ValidateForHireDate(production.EmployeeHireDate);
         }
     }
 }

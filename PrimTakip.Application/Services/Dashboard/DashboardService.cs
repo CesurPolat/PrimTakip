@@ -30,7 +30,7 @@ public sealed class DashboardService(
         var report = await reports.GetMonthlyReportAsync(today, null, cancellationToken);
         var records = await production.GetRecentAsync(recentRecordCount, cancellationToken);
         var recentProduction = records.Select(record => new RecentProductionDto(
-            record.Employee.FullName, record.Date, record.Employee.Department, record.Shift, record.NetQuantity)).ToList();
+            record.Employee.FullName, record.Date, record.Department, record.Shift, record.NetQuantity)).ToList();
 
         return new DashboardSummaryDto(
             today, employeeCount, report.TotalPayable, dailyProduction, departmentProduction, recentProduction);

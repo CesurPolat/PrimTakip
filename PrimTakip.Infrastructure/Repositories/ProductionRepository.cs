@@ -43,7 +43,7 @@ public sealed class ProductionRepository(AppDbContext context)
     public Task<List<ProductionTotalsDto>> GetNetTotalsAsync(
         DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default) =>
         GetWhere(record => record.Date >= startDate && record.Date <= endDate)
-            .GroupBy(record => new { record.Date, record.Employee.Department })
+            .GroupBy(record => new { record.Date, record.Department })
             .Select(group => new ProductionTotalsDto(
                 group.Key.Date,
                 group.Key.Department,
@@ -89,17 +89,7 @@ public sealed class ProductionRepository(AppDbContext context)
 
     public Task<List<ProductionRecord>> GetByMonthAsync(
         int year, int month, CancellationToken cancellationToken = default) =>
-        GetByMonthAsync(year, month, null, cancellationToken);
-
-    public Task<List<ProductionRecord>> GetByMonthAsync(
-        int year, int month, Department? department, CancellationToken cancellationToken = default)
-    {
-        var query = InMonth(year, month);
-        if (department.HasValue)
-            query = query.Where(record => record.Employee.Department == department.Value);
-
-        return MaterializeAsync(query, cancellationToken);
-    }
+        MaterializeAsync(InMonth(year, month), cancellationToken);
 
     public Task<List<ProductionRecord>> GetByEmployeeAsync(
         int employeeId, int year, int month, CancellationToken cancellationToken = default) =>

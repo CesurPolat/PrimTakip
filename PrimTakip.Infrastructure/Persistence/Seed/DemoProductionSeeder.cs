@@ -95,6 +95,8 @@ public sealed class DemoProductionSeeder(AppDbContext context)
             yield return new ProductionRecord
             {
                 EmployeeId = employee.Id,
+                Department = employee.Department,
+                EmployeeHireDate = employee.HireDate,
                 Date = date,
                 Shift = sample.Shift,
                 ProducedQuantity = sample.Produced,

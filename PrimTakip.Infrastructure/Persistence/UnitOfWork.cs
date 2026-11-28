@@ -10,13 +10,31 @@ namespace PrimTakip.Infrastructure.Persistence;
 
 public sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
 {
+    private const int MaxDeadlockAttempts = 4;
+
     public async Task<T> ExecuteSerializableAsync<T>(
         Func<Task<T>> operation, CancellationToken cancellationToken = default)
     {
-        await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
-        var result = await operation();
-        await transaction.CommitAsync(cancellationToken);
-        return result;
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await using var transaction = await context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable, cancellationToken);
+                var result = await operation();
+                await transaction.CommitAsync(cancellationToken);
+                return result;
+            }
+            catch (Exception exception) when (IsDeadlock(exception))
+            {
+                context.ChangeTracker.Clear();
+                if (attempt == MaxDeadlockAttempts)
+                    throw new ConcurrentWriteException(
+                        "Aynı anda başka bir kayıt işlemi yapıldı. Lütfen tekrar deneyin.", exception);
+
+                await Task.Delay(TimeSpan.FromMilliseconds(30 * attempt + Random.Shared.Next(10, 40)), cancellationToken);
+            }
+        }
     }
 
     public async Task<int> SaveChangesAsync()
@@ -37,6 +55,18 @@ public sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
         {
             throw new ConflictException("Bu personel için aynı tarih ve vardiyada üretim kaydı var.", exception);
         }
+    }
+
+    private static bool IsDeadlock(Exception exception)
+    {
+        // EF can wrap the SQL error in both a DbUpdateException and a transient failure exception.
+        for (Exception? cause = exception; cause is not null; cause = cause.InnerException)
+        {
+            if (cause is SqlException { Number: 1205 })
+                return true;
+        }
+
+        return false;
     }
 
     private static bool HasDuplicateIndex(DbUpdateException exception, string indexName) =>

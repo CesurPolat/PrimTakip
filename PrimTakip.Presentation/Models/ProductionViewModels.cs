@@ -13,6 +13,10 @@ public sealed class ProductionFormViewModel
     [Required(ErrorMessage = "Bir personel seçin.")]
     public int? EmployeeId { get; set; }
 
+    [Display(Name = "Çalışılan bölüm")]
+    [EnumDataType(typeof(Department), ErrorMessage = "Geçerli bir bölüm seçin.")]
+    public Department? Department { get; set; }
+
     [Display(Name = "Üretim tarihi")]
     [Required(ErrorMessage = "Üretim tarihini girin.")]
     public DateOnly? Date { get; set; }
@@ -33,7 +37,14 @@ public sealed class ProductionFormViewModel
     public int? DefectiveQuantity { get; set; }
 
     [BindNever]
-    public List<SelectListItem> Employees { get; set; } = [];
+    public List<ProductionEmployeeOption> Employees { get; set; } = [];
+}
+
+public sealed class ProductionEmployeeOption(int id, string label, Department department)
+{
+    public int Id { get; } = id;
+    public string Label { get; } = label;
+    public Department Department { get; } = department;
 }
 
 public sealed class ProductionIndexViewModel(

@@ -43,6 +43,7 @@
                         <th scope="col">Personel</th>
                         <th scope="col">Tarih</th>
                         <th scope="col">Vardiya</th>
+                        <th scope="col">Çalışılan bölüm</th>
                         <th scope="col" class="text-end">Net üretim</th>
                         <th scope="col" class="text-end">İşlem</th>
                     </tr>
@@ -57,6 +58,7 @@
                             </th>
                             <td><time datetime="@record.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@record.Date.ToString("d MMM yyyy", turkish)</time></td>
                             <td>@ProductionShifts.Label(record.Shift)</td>
+                            <td><span class="team-pill team-@((int)record.Department)">@EmployeeDepartments.Label(record.Department)</span></td>
                             <td class="text-end production-number">@record.NetQuantity.ToString("N0", turkish)</td>
                             <td class="text-end">
                                 <form asp-action="Restore" asp-route-id="@record.Id" method="post">
