@@ -94,9 +94,11 @@
                             <td><span class="team-pill team-@((int)employee.Department)">@EmployeeDepartments.Label(employee.Department)</span></td>
                             <td><time datetime="@employee.HireDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@employee.HireDate.ToString("d MMMM yyyy", turkish)</time></td>
                             <td class="text-end">
-                                <div class="d-inline-flex gap-2">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
                                     <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@employee.Id"
                                        aria-label="@employee.FullName kaydını düzenle">Düzenle</a>
+                                    <a class="btn btn-sm btn-outline-primary" asp-controller="Reports" asp-action="EmployeeDetail"
+                                       asp-route-id="@employee.Id" aria-label="@employee.FullName prim detayını aç">Prim Detayı</a>
                                     <button class="btn btn-sm btn-outline-danger" type="button"
                                             data-bs-toggle="modal" data-bs-target="#delete-employee-modal"
                                             data-employee-id="@employee.Id" data-employee-name="@employee.FullName"

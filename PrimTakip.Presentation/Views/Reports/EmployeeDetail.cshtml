@@ -70,8 +70,25 @@
 }
 
 <section class="card surface-card" aria-labelledby="daily-report-title">
-    <div class="panel-header">
+    <div class="panel-header d-flex flex-wrap align-items-end justify-content-between gap-3">
         <h2 class="section-title" id="daily-report-title">Günlük Prim Dökümü</h2>
+        <form asp-action="EmployeeDetail" asp-route-id="@Model.Employee.EmployeeId" method="get"
+              class="d-flex flex-wrap align-items-end gap-2">
+            @if (ViewData["Department"] is int department)
+            {
+                <input type="hidden" name="department" value="@department" />
+            }
+            @if (ViewData["PageNumber"] is int pageNumber)
+            {
+                <input type="hidden" name="pageNumber" value="@pageNumber" />
+            }
+            <input type="hidden" name="pageSize" value="@ViewData["PageSize"]" />
+            <div>
+                <label for="detail-month" class="form-label">Ay</label>
+                <input type="month" id="detail-month" name="month" class="form-control" value="@month" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Göster</button>
+        </form>
     </div>
     <div class="table-responsive scrollable-table" role="region" aria-label="Günlük prim tablosu" tabindex="0">
         <table class="table table-vcenter roster-table">
