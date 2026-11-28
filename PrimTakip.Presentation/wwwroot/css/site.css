@@ -242,7 +242,6 @@ body {
     font-weight: 620;
 }
 
-.demo-indicator,
 .count-chip {
     display: inline-flex;
     gap: .45rem;
@@ -256,7 +255,6 @@ body {
     white-space: nowrap;
 }
 
-.demo-indicator > span,
 .legend-dot {
     display: inline-block;
     flex: 0 0 auto;
@@ -437,23 +435,35 @@ body {
 }
 
 .donut {
+    position: relative;
     display: grid;
     width: 8.75rem;
     height: 8.75rem;
     place-items: center;
     margin-inline: auto;
     border-radius: 50%;
-    background: conic-gradient(#18978a 0 43%, #497cc1 43% 76.3%, #ebaa46 76.3%);
 }
 
-.donut > div {
+.donut-empty {
+    background: #eef2f4;
+}
+
+.donut-plot {
+    position: absolute;
+    inset: 0;
+}
+
+.donut-total {
+    position: relative;
+    z-index: 1;
     display: grid;
-    width: 6.45rem;
-    height: 6.45rem;
+    width: 6.35rem;
+    height: 6.35rem;
     align-content: center;
     border-radius: 50%;
     background: #fff;
     text-align: center;
+    pointer-events: none;
 }
 
 .donut strong {
@@ -505,6 +515,11 @@ body {
     color: #155c51;
     font-size: .76rem;
     font-weight: 700;
+}
+
+.chart-trend-negative {
+    background: #faeded;
+    color: #8f3038;
 }
 
 .trend-chart {

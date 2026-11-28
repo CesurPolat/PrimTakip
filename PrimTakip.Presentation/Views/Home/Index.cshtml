@@ -1,11 +1,26 @@
 @using System.Globalization
-@model int
+@using System.Text.Json
+@using PrimTakip.Domain.Enums
+@model PrimTakip.Application.DTOs.Dashboard.DashboardSummaryDto
 
 @{
     ViewData["Title"] = "Genel Bakış";
     var turkish = CultureInfo.GetCultureInfo("tr-TR");
-    var today = DateTime.Today;
-    var recentDays = Enumerable.Range(-6, 7).Select(offset => today.AddDays(offset).ToString("d MMM", turkish));
+    var today = Model.Today;
+    var daily = Model.DailyProduction.OrderBy(day => day.Key).ToList();
+    var departments = Model.DepartmentProduction.OrderBy(total => total.Key).ToList();
+    var firstDayTotal = daily[0].Value;
+    decimal? trend = firstDayTotal == 0 ? null : (Model.TodayNetProduction - firstDayTotal) / (decimal)firstDayTotal;
+    var trendDescription = string.Join(", ", daily.Select(day =>
+        $"{day.Key.ToString("d MMM", turkish)} {day.Value.ToString("N0", turkish)} adet"));
+
+    string LegendClass(Department department) => department switch
+    {
+        Department.Cutting => "legend-teal",
+        Department.Sewing => "legend-blue",
+        Department.Packing => "legend-amber",
+        _ => string.Empty
+    };
 }
 <div class="screen-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
     <div>
@@ -22,7 +37,7 @@
         <div class="metric-marker metric-teal" aria-hidden="true"><span class="nav-glyph nav-glyph-people"></span></div>
         <div>
             <h2>Toplam personel</h2>
-            <p class="metric-value">@Model</p>
+            <p class="metric-value">@Model.EmployeeCount.ToString("N0", turkish)</p>
         </div>
         <a asp-controller="Employees" asp-action="Index" class="metric-link" aria-label="Personel listesini aç">↗</a>
     </article>
@@ -30,14 +45,14 @@
         <div class="metric-marker metric-blue" aria-hidden="true"><span class="metric-bars"><i></i><i></i><i></i></span></div>
         <div>
             <h2>Bugünkü net üretim</h2>
-            <p class="metric-value">12.860 <span>adet</span></p>
+            <p class="metric-value">@Model.TodayNetProduction.ToString("N0", turkish) <span>adet</span></p>
         </div>
     </article>
     <article class="card surface-card metric-card">
         <div class="metric-marker metric-amber" aria-hidden="true">₺</div>
         <div>
             <h2>Bu ayki toplam prim</h2>
-            <p class="metric-value">18.640,00 <span>₺</span></p>
+            <p class="metric-value">@Model.MonthlyBonus.ToString("N2", turkish) <span>₺</span></p>
         </div>
     </article>
 </section>
@@ -51,13 +66,25 @@
             </div>
         </div>
         <div class="department-summary">
-            <div class="donut" aria-hidden="true">
-                <div><strong>76.460</strong><span>net adet</span></div>
+            <div class="donut @(Model.WeeklyNetProduction == 0 ? "donut-empty" : null)">
+                @if (Model.WeeklyNetProduction > 0)
+                {
+                    <div class="donut-plot" aria-hidden="true">
+                        <canvas id="department-production"
+                                data-labels="@JsonSerializer.Serialize(departments.Select(total => EmployeeDepartments.Label(total.Key)))"
+                                data-quantities="@JsonSerializer.Serialize(departments.Select(total => total.Value))"></canvas>
+                    </div>
+                }
+                <div class="donut-total"><strong>@Model.WeeklyNetProduction.ToString("N0", turkish)</strong><span>net adet</span></div>
             </div>
             <dl class="department-legend">
-                <div><dt><i class="legend-dot legend-teal"></i> Kesim</dt><dd>32.880</dd></div>
-                <div><dt><i class="legend-dot legend-blue"></i> Dikim</dt><dd>25.470</dd></div>
-                <div><dt><i class="legend-dot legend-amber"></i> Paketleme</dt><dd>18.110</dd></div>
+                @foreach (var total in departments)
+                {
+                    <div>
+                        <dt><i class="legend-dot @LegendClass(total.Key)" aria-hidden="true"></i> @EmployeeDepartments.Label(total.Key)</dt>
+                        <dd>@total.Value.ToString("N0", turkish)</dd>
+                    </div>
+                }
             </dl>
         </div>
     </section>
@@ -68,12 +95,16 @@
                 <h2 id="chart-title" class="section-title">Günlük net üretim</h2>
                 <p>Son 7 gün · adet</p>
             </div>
-            <span class="chart-trend" title="İlk güne göre artış">+%36</span>
+            @if (trend is decimal change)
+            {
+                <span class="chart-trend @(change < 0 ? "chart-trend-negative" : null)"
+                      title="İlk güne göre değişim">@change.ToString("+%0.#;-%0.#;%0", turkish)</span>
+            }
         </div>
         <div class="trend-chart">
-            <canvas id="production-trend" role="img"
-                    aria-label="Son yedi günlük net üretim sırasıyla 9.460, 10.240, 9.820, 11.480, 10.770, 11.830 ve 12.860 adet."
-                    data-day-labels="@(string.Join("|", recentDays))"></canvas>
+            <canvas id="production-trend" role="img" aria-label="@trendDescription"
+                    data-labels="@JsonSerializer.Serialize(daily.Select(day => day.Key.ToString("d MMM", turkish)))"
+                    data-quantities="@JsonSerializer.Serialize(daily.Select(day => day.Value))"></canvas>
         </div>
     </section>
 </div>
@@ -84,43 +115,40 @@
             <h2 id="recent-production-title" class="section-title">Son üretim kayıtları</h2>
             <p>Son kaydedilen vardiyalar</p>
         </div>
+        <a class="btn btn-sm btn-outline-secondary" asp-controller="Productions" asp-action="Index">Tüm kayıtlar</a>
     </div>
-    <div class="table-responsive scrollable-table" role="region" aria-label="Üretim kayıtları tablosu" tabindex="0">
-        <table class="table table-vcenter roster-table production-table">
-            <thead>
-                <tr>
-                    <th scope="col">Personel</th>
-                    <th scope="col">Tarih</th>
-                    <th scope="col">Bölüm</th>
-                    <th scope="col">Vardiya</th>
-                    <th scope="col" class="text-end">Net üretim</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <th scope="row">Ahmet Yılmaz</th>
-                    <td>@today.ToString("d MMM yyyy", turkish)</td>
-                    <td><span class="team-pill team-1">Kesim</span></td>
-                    <td>Gündüz</td>
-                    <td class="text-end production-number">1.280 <span>adet</span></td>
-                </tr>
-                <tr>
-                    <th scope="row">Zeynep Demir</th>
-                    <td>@today.ToString("d MMM yyyy", turkish)</td>
-                    <td><span class="team-pill team-2">Dikim</span></td>
-                    <td>Gündüz</td>
-                    <td class="text-end production-number">960 <span>adet</span></td>
-                </tr>
-                <tr>
-                    <th scope="row">Mehmet Arslan</th>
-                    <td>@today.AddDays(-1).ToString("d MMM yyyy", turkish)</td>
-                    <td><span class="team-pill team-3">Paketleme</span></td>
-                    <td>Gece</td>
-                    <td class="text-end production-number">1.540 <span>adet</span></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
+    @if (Model.RecentProduction.Count == 0)
+    {
+        <div class="card-body text-secondary">Henüz üretim kaydı yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive scrollable-table" role="region" aria-label="Üretim kayıtları tablosu" tabindex="0">
+            <table class="table table-vcenter roster-table production-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Personel</th>
+                        <th scope="col">Tarih</th>
+                        <th scope="col">Bölüm</th>
+                        <th scope="col">Vardiya</th>
+                        <th scope="col" class="text-end">Net üretim</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.RecentProduction)
+                    {
+                        <tr>
+                            <th scope="row">@record.EmployeeName</th>
+                            <td><time datetime="@record.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@record.Date.ToString("d MMM yyyy", turkish)</time></td>
+                            <td><span class="team-pill team-@((int)record.Department)">@EmployeeDepartments.Label(record.Department)</span></td>
+                            <td>@ProductionShifts.Label(record.Shift)</td>
+                            <td class="text-end production-number">@record.NetQuantity.ToString("N0", turkish) <span>adet</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </section>
 
 @section Scripts {

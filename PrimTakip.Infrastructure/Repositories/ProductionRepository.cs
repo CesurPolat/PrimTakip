@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using PrimTakip.Application.DTOs.Productions;
 using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories;
 using PrimTakip.Domain.Entities;
@@ -26,6 +27,24 @@ public sealed class ProductionRepository(AppDbContext context)
     public Task<DateOnly?> GetEarliestDateAsync(int employeeId, CancellationToken cancellationToken = default) =>
         GetWhere(record => record.EmployeeId == employeeId)
             .MinAsync(record => (DateOnly?)record.Date, cancellationToken);
+
+    public Task<List<ProductionTotalsDto>> GetNetTotalsAsync(
+        DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default) =>
+        GetWhere(record => record.Date >= startDate && record.Date <= endDate)
+            .GroupBy(record => new { record.Date, record.Employee.Department })
+            .Select(group => new ProductionTotalsDto(
+                group.Key.Date,
+                group.Key.Department,
+                group.Sum(record => (long)record.ProducedQuantity - record.DefectiveQuantity)))
+            .ToListAsync(cancellationToken);
+
+    public Task<List<ProductionRecord>> GetRecentAsync(int count, CancellationToken cancellationToken = default) =>
+        GetAll().AsNoTracking()
+            .Include(record => record.Employee)
+            .OrderByDescending(record => record.CreatedDate)
+            .ThenByDescending(record => record.Id)
+            .Take(count)
+            .ToListAsync(cancellationToken);
 
     public Task<List<ProductionRecord>> ListAsync(
         string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default) =>

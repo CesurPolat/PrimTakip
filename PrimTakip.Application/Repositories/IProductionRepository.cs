@@ -1,3 +1,4 @@
+using PrimTakip.Application.DTOs.Productions;
 using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
@@ -18,6 +19,11 @@ namespace PrimTakip.Application.Repositories
         Task<ProductionRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
 
         Task<DateOnly?> GetEarliestDateAsync(int employeeId, CancellationToken cancellationToken = default);
+
+        Task<List<ProductionTotalsDto>> GetNetTotalsAsync(
+            DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
+
+        Task<List<ProductionRecord>> GetRecentAsync(int count, CancellationToken cancellationToken = default);
 
         Task<List<ProductionRecord>> ListAsync(
             string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default);

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using PrimTakip.Application.Mappings;
+using PrimTakip.Application.Services.Dashboard;
 using PrimTakip.Application.Services.Employees;
 using PrimTakip.Application.Services.Policies;
 using PrimTakip.Application.Services.Productions;
@@ -12,6 +13,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         services.AddScoped<IProductionService, ProductionService>();
         services.AddScoped<IBonusReportService, BonusReportService>();
