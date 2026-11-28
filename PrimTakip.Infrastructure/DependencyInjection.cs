@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PrimTakip.Application.Repositories;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Infrastructure.Persistence;
+using PrimTakip.Infrastructure.Persistence.Seed;
 using PrimTakip.Infrastructure.Repositories;
 
 namespace PrimTakip.Infrastructure;
@@ -18,6 +19,7 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<DemoEmployeeSeeder>();
 
         return services;
     }

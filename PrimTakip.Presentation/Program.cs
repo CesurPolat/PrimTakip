@@ -1,8 +1,11 @@
 using PrimTakip.Application;
 using PrimTakip.Infrastructure;
+using PrimTakip.Infrastructure.Persistence.Seed;
 using PrimTakip.Presentation.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+const string seedDemoFlag = "--seed-demo";
+var seedDemo = args.Contains(seedDemoFlag, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args.Where(arg => arg != seedDemoFlag).ToArray());
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -15,6 +18,15 @@ builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddSingleton<DemoEmployeeDirectory>();
 
 var app = builder.Build();
+
+if (seedDemo)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var seeder = scope.ServiceProvider.GetRequiredService<DemoEmployeeSeeder>();
+    var addedCount = await seeder.SeedAsync();
+    Console.WriteLine($"Eklenen örnek personel sayısı: {addedCount}");
+    return;
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
