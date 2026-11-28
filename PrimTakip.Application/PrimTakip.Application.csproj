@@ -10,4 +10,11 @@
     <ProjectReference Include="..\PrimTakip.Domain\PrimTakip.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="DTOs\Employees\" />
+    <Folder Include="DTOs\Productions\" />
+    <Folder Include="DTOs\Reports\" />
+    <Folder Include="DTOs\Policies\" />
+  </ItemGroup>
+
 </Project>

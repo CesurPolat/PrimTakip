@@ -1,0 +1,112 @@
+using System.ComponentModel.DataAnnotations;
+using PrimTakip.Application.DTOs.Employees;
+using PrimTakip.Application.Exceptions;
+using PrimTakip.Application.Repositories;
+using PrimTakip.Application.Repositories.Common;
+using PrimTakip.Domain.Entities;
+using PrimTakip.Domain.Enums;
+
+namespace PrimTakip.Application.Services;
+
+public sealed class EmployeeService(IEmployeeRepository employees, IUnitOfWork unitOfWork) : IEmployeeService
+{
+    public async Task<List<EmployeeDto>> ListAsync(
+        string? search = null,
+        Department? department = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (department.HasValue && !Enum.IsDefined(department.Value))
+            throw new ValidationException("Geçerli bir bölüm seçin.");
+
+        var employeesFound = await employees.ListAsync(
+            string.IsNullOrWhiteSpace(search) ? null : search.Trim(), department, cancellationToken);
+        return employeesFound.Select(ToDto).ToList();
+    }
+
+    public async Task<EmployeeDto> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken = default) =>
+        ToDto(await FindEmployeeAsync(id, cancellationToken));
+
+    public async Task<EmployeeDto> CreateAsync(
+        CreateEmployeeDto request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var (registrationNumber, fullName, hireDate) = Validate(
+            request.RegistrationNumber, request.FullName, request.Department, request.HireDate);
+
+        if (await employees.ExistsByRegistrationNumberAsync(registrationNumber, cancellationToken))
+            throw new ConflictException("Bu sicil numarası zaten kullanılıyor.");
+
+        var employee = new Employee
+        {
+            RegistrationNumber = registrationNumber,
+            FullName = fullName,
+            Department = request.Department,
+            HireDate = hireDate
+        };
+
+        if (!await employees.AddAsync(employee))
+            throw new InvalidOperationException("Personel kaydı eklenemedi.");
+
+        await unitOfWork.SaveChangesAsync();
+
+        return ToDto(employee);
+    }
+
+    public async Task<EmployeeDto> UpdateAsync(
+        int id,
+        UpdateEmployeeDto request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var (registrationNumber, fullName, hireDate) = Validate(
+            request.RegistrationNumber, request.FullName, request.Department, request.HireDate);
+
+        var employee = await FindEmployeeAsync(id, cancellationToken);
+        if (await employees.ExistsByRegistrationNumberAsync(registrationNumber, id, cancellationToken))
+            throw new ConflictException("Bu sicil numarası zaten kullanılıyor.");
+
+        employee.RegistrationNumber = registrationNumber;
+        employee.FullName = fullName;
+        employee.Department = request.Department;
+        employee.HireDate = hireDate;
+
+        if (!employees.Update(employee))
+            throw new InvalidOperationException("Personel kaydı güncellenemedi.");
+
+        await unitOfWork.SaveChangesAsync();
+
+        return ToDto(employee);
+    }
+
+    private async Task<Employee> FindEmployeeAsync(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return await employees.GetById(id) ?? throw new NotFoundException("Personel bulunamadı.");
+    }
+
+    private static (string RegistrationNumber, string FullName, DateOnly HireDate) Validate(
+        string registrationNumber, string fullName, Department department, DateOnly? hireDate)
+    {
+        if (string.IsNullOrWhiteSpace(registrationNumber))
+            throw new ValidationException("Sicil numarasını girin.");
+
+        if (string.IsNullOrWhiteSpace(fullName))
+            throw new ValidationException("Ad ve soyadı girin.");
+
+        if (!Enum.IsDefined(department))
+            throw new ValidationException("Geçerli bir bölüm seçin.");
+
+        if (hireDate is null)
+            throw new ValidationException("İşe giriş tarihini girin.");
+
+        return (registrationNumber.Trim(), fullName.Trim(), hireDate.Value);
+    }
+
+    private static EmployeeDto ToDto(Employee employee) =>
+        new(employee.Id, employee.RegistrationNumber, employee.FullName, employee.Department, employee.HireDate);
+}

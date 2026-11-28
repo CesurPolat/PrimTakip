@@ -7,9 +7,21 @@ namespace PrimTakip.Application.Repositories
     public interface IEmployeeRepository : IBaseRepository<Employee>
     {
         Task<bool> ExistsByRegistrationNumberAsync(
-            string registrationNumber, CancellationToken cancellationToken = default);
+            string registrationNumber,
+            CancellationToken cancellationToken = default);
+
+        Task<bool> ExistsByRegistrationNumberAsync(
+            string registrationNumber,
+            int excludedEmployeeId,
+            CancellationToken cancellationToken = default);
+
+        Task<List<Employee>> ListAsync(
+            string? search,
+            Department? department,
+            CancellationToken cancellationToken = default);
 
         Task<List<Employee>> GetByDepartmentAsync(
-            Department department, CancellationToken cancellationToken = default);
+            Department department,
+            CancellationToken cancellationToken = default);
     }
 }
