@@ -30,10 +30,19 @@ Demoyu incelemek için **Aylık Prim Raporu** ekranında **Ekim 2026** veya **Ka
 
 Sayfalamayı daha fazla örnekle denemek için ayrıca `dotnet run --project PrimTakip.Presentation -- --seed-pagination-demo` komutunu çalıştırabilir ve listede `PG-` ile arama yapabilirsiniz.
 
+## Öne çıkan özellikler
+
+- **Canlı dashboard.** Bugünkü net üretim, bu ay ödenecek prim, son yedi günün bölüm dağılımı ve günlük üretim grafiği SQL Server verilerinden beslenir. Son eklenen vardiyalar ana sayfadan görülebilir.
+- **Geçmiş primlerin izlenebilirliği.** Prim ayarlarının önceki sürümleri saklanır. Prim detayında vardiyanın çalışılan bölümü, adaptasyon hedefi, prim çıkmama nedeni ve varsa aylık yuvarlama farkı görülebilir.
+- **Mükerrer kayıt koruması.** Sicil numarası form gönderilmeden önce kontrol edilir. Sicil ve personel–tarih–vardiya benzersizliği SQL Server indeksleriyle de korunur. Eşzamanlı yazmalarda SQL deadlock hatası alınırsa işlem yeniden denenir.
+- **Geri alınabilir silme.** Personel ve üretim kayıtları çöp kutusundan geri yüklenebilir. Aynı personel, tarih ve vardiya için aktif kayıt varsa üretim kaydı geri yüklenemez.
+- **Filtreleri koruyan sayfalama.** Personel, üretim ve aylık rapor listelerinde sayfa başına 10, 20, 50 veya 100 kayıt seçilebilir. Sayfa değiştirildiğinde arama ve filtreler korunur.
+
 ## Ekranlar
 
 | Ekran | İşlemler |
 | --- | --- |
+| **Genel Bakış** | Üretim ve prim göstergeleri, grafikler ve son vardiyalar |
 | **Personeller** | Listeleme, arama, bölüm filtresi, ekleme, düzenleme, çöp kutusu ve prim detayına geçiş |
 | **Üretim Kayıtları** | Gündüz ve gece vardiyası girişi, filtreleme, düzenleme, çöp kutusu ve geri yükleme |
 | **Aylık Prim Raporu** | Ay ve bölüm seçimi, personel bazında net üretim ve prim, Excel aktarımı |
@@ -60,6 +69,7 @@ Sayfalamayı daha fazla örnekle denemek için ayrıca `dotnet run --project Pri
 | `PrimTakip.Infrastructure` | EF Core, SQL Server, repository uygulamaları, migration ve seed |
 | `PrimTakip.Presentation` | MVC controller’ları, Razor ekranları ve Excel çıktısı |
 | `PrimTakip.Domain.Tests` | Prim hesaplama kuralları için xUnit testleri |
+| `PrimTakip.Application.Tests` | Vardiya kaydı ve bölüm seçimi için xUnit testleri |
 
 ## Birim testleri
 
