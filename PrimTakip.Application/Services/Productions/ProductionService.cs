@@ -43,40 +43,42 @@ public sealed class ProductionService(
         return mapper.Map<ProductionRecordDto>(await FindAsync(id, cancellationToken));
     }
 
-    public async Task<ProductionRecordDto> CreateAsync(
+    public Task<ProductionRecordDto> CreateAsync(
         SaveProductionRecordDto request,
-        CancellationToken cancellationToken = default)
-    {
-        var record = await PrepareAsync(request, null, cancellationToken);
+        CancellationToken cancellationToken = default) =>
+        unitOfWork.ExecuteSerializableAsync(async () =>
+        {
+            var record = await PrepareAsync(request, null, cancellationToken);
 
-        if (!await records.AddAsync(record))
-            throw new InvalidOperationException("Üretim kaydı eklenemedi.");
+            if (!await records.AddAsync(record))
+                throw new InvalidOperationException("Üretim kaydı eklenemedi.");
 
-        await unitOfWork.SaveChangesAsync();
-        return mapper.Map<ProductionRecordDto>(record);
-    }
+            await unitOfWork.SaveChangesAsync();
+            return mapper.Map<ProductionRecordDto>(record);
+        }, cancellationToken);
 
-    public async Task<ProductionRecordDto> UpdateAsync(
+    public Task<ProductionRecordDto> UpdateAsync(
         int id,
         SaveProductionRecordDto request,
-        CancellationToken cancellationToken = default)
-    {
-        var record = await FindAsync(id, cancellationToken);
-        var updated = await PrepareAsync(request, record, cancellationToken);
+        CancellationToken cancellationToken = default) =>
+        unitOfWork.ExecuteSerializableAsync(async () =>
+        {
+            var record = await FindAsync(id, cancellationToken);
+            var updated = await PrepareAsync(request, record, cancellationToken);
 
-        record.EmployeeId = updated.EmployeeId;
-        record.Employee = updated.Employee;
-        record.Date = updated.Date;
-        record.Shift = updated.Shift;
-        record.ProducedQuantity = updated.ProducedQuantity;
-        record.DefectiveQuantity = updated.DefectiveQuantity;
+            record.EmployeeId = updated.EmployeeId;
+            record.Employee = updated.Employee;
+            record.Date = updated.Date;
+            record.Shift = updated.Shift;
+            record.ProducedQuantity = updated.ProducedQuantity;
+            record.DefectiveQuantity = updated.DefectiveQuantity;
 
-        if (!records.Update(record))
-            throw new InvalidOperationException("Üretim kaydı güncellenemedi.");
+            if (!records.Update(record))
+                throw new InvalidOperationException("Üretim kaydı güncellenemedi.");
 
-        await unitOfWork.SaveChangesAsync();
-        return mapper.Map<ProductionRecordDto>(record);
-    }
+            await unitOfWork.SaveChangesAsync();
+            return mapper.Map<ProductionRecordDto>(record);
+        }, cancellationToken);
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {

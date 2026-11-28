@@ -17,6 +17,8 @@ namespace PrimTakip.Application.Repositories
 
         Task<ProductionRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
 
+        Task<DateOnly?> GetEarliestDateAsync(int employeeId, CancellationToken cancellationToken = default);
+
         Task<List<ProductionRecord>> ListAsync(
             string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default);
 

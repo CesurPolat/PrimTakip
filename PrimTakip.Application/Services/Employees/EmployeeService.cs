@@ -12,6 +12,7 @@ namespace PrimTakip.Application.Services.Employees;
 
 public sealed class EmployeeService(
     IEmployeeRepository employees,
+    IProductionRepository production,
     IUnitOfWork unitOfWork,
     IMapper mapper) : IEmployeeService
 {
@@ -72,31 +73,36 @@ public sealed class EmployeeService(
         return mapper.Map<EmployeeDto>(employee);
     }
 
-    public async Task<EmployeeDto> UpdateAsync(
+    public Task<EmployeeDto> UpdateAsync(
         int id,
         SaveEmployeeDto request,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-        var (registrationNumber, fullName, hireDate) = Validate(
-            request.RegistrationNumber, request.FullName, request.Department, request.HireDate);
+        CancellationToken cancellationToken = default) =>
+        unitOfWork.ExecuteSerializableAsync(async () =>
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            var (registrationNumber, fullName, hireDate) = Validate(
+                request.RegistrationNumber, request.FullName, request.Department, request.HireDate);
 
-        var employee = await FindEmployeeAsync(id, cancellationToken);
-        if (await employees.ExistsByRegistrationNumberAsync(registrationNumber, id, cancellationToken))
-            throw new ConflictException("Bu sicil numarası zaten kullanılıyor.");
+            var employee = await FindEmployeeAsync(id, cancellationToken);
+            if (await employees.ExistsByRegistrationNumberAsync(registrationNumber, id, cancellationToken))
+                throw new ConflictException("Bu sicil numarası zaten kullanılıyor.");
 
-        employee.RegistrationNumber = registrationNumber;
-        employee.FullName = fullName;
-        employee.Department = request.Department;
-        employee.HireDate = hireDate;
+            var earliestProductionDate = await production.GetEarliestDateAsync(id, cancellationToken);
+            if (earliestProductionDate is DateOnly firstDate && hireDate > firstDate)
+                throw new ValidationException($"İşe giriş tarihi en eski üretim kaydından ({firstDate:dd.MM.yyyy}) sonra olamaz.");
 
-        if (!employees.Update(employee))
-            throw new InvalidOperationException("Personel kaydı güncellenemedi.");
+            employee.RegistrationNumber = registrationNumber;
+            employee.FullName = fullName;
+            employee.Department = request.Department;
+            employee.HireDate = hireDate;
 
-        await unitOfWork.SaveChangesAsync();
+            if (!employees.Update(employee))
+                throw new InvalidOperationException("Personel kaydı güncellenemedi.");
 
-        return mapper.Map<EmployeeDto>(employee);
-    }
+            await unitOfWork.SaveChangesAsync();
+
+            return mapper.Map<EmployeeDto>(employee);
+        }, cancellationToken);
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
     {

@@ -28,7 +28,7 @@ public sealed class BonusReportService(
             .ToDictionary(rule => rule.Department);
         var recordsByEmployee = records.ToLookup(record => record.EmployeeId);
 
-        var reportedEmployees = activeEmployees.Concat(records.Select(record => record.Employee))
+        var reportedEmployees = records.Select(record => record.Employee).Concat(activeEmployees)
             .DistinctBy(employee => employee.Id)
             .OrderBy(employee => employee.FullName)
             .ThenBy(employee => employee.Id);

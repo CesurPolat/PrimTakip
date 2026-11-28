@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using PrimTakip.Application.Exceptions;
@@ -9,6 +10,15 @@ namespace PrimTakip.Infrastructure.Persistence;
 
 public sealed class UnitOfWork(AppDbContext context) : IUnitOfWork
 {
+    public async Task<T> ExecuteSerializableAsync<T>(
+        Func<Task<T>> operation, CancellationToken cancellationToken = default)
+    {
+        await using var transaction = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var result = await operation();
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
     public async Task<int> SaveChangesAsync()
     {
         try
