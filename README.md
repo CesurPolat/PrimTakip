@@ -46,9 +46,10 @@ Sayfalamayı daha fazla örnekle denemek için ayrıca `dotnet run --project Pri
 - Hata oranı **%5’i aşınca** prim ödenmez. Tam %5 oranı kabul edilir. Üretim adedi sıfır olan kayıt ile üretim kaydı olmayan gün, detayda ayrı gerekçelerle gösterilir.
 - İşe giriş günü 0. gün kabul edilir. İlk 30 gün için hedefin %70’i uygulanır. İşe girişten 30 gün sonra normal hedef geçerlidir.
 - İşe giriş tarihi, personelin en eski aktif üretim kaydından sonraya alınamaz. Aynı tarihe alınabilir. Silinmiş üretim kayıtları bu kontrolde ve prim raporunda dikkate alınmaz.
+- Gece vardiyası ek primi en fazla %1000, bölümün birim primi en fazla 1.000.000 TL olabilir.
 - Günlük vardiya primi iki ondalığa yuvarlanır. Tam orta değerlerde sıfırdan uzağa yuvarlama uygulanır. Her personelin aylık toplamına önce prim limiti uygulanır, ardından tutar aşağı doğru tam TL’ye yuvarlanır.
 - Prim politikası kaydedildiğinde ertesi gün yürürlüğe giren yeni bir sürüm oluşur. Aynı gün kaydedilen birden fazla sürümde son kaydedilen ayar geçerlidir. Mevcut ayarlar, sürüm geçmişi öncesindeki kayıtlar için başlangıç kabul edilir.
-- Her vardiyanın primi, üretim tarihinde yürürlükteki genel ve bölüm politikalarıyla yeniden hesaplanır. Bölüm, personelin güncel kaydından okunur. Aylık limit için personelin o aydaki son aktif üretim tarihinde yürürlükte olan genel politika kullanılır.
+- Her vardiyanın primi, üretim tarihinde yürürlükteki genel ve bölüm politikalarıyla yeniden hesaplanır. Çalışılan bölüm, üretim formunda personelin bölümüyle doldurulur ve vardiyaya özel değiştirilebilir. Çalışılan bölüm ve işe giriş tarihi vardiya kaydında saklanır. Mevcut kayıtlar için migration, personelin o anki bilgilerini başlangıç olarak kullanır. Sonradan girilen eski tarihli bir vardiyada kayıt anındaki personel bilgileri kullanılır. Aylık rapor, personelin priminin tamamını son aktif vardiyasının bölümünde gösterir. Aylık limit için personelin o aydaki son aktif üretim tarihinde yürürlükte olan genel politika kullanılır.
 
 ## Proje yapısı
 
@@ -62,13 +63,13 @@ Sayfalamayı daha fazla örnekle denemek için ayrıca `dotnet run --project Pri
 
 ## Birim testleri
 
-Test projesi yalnızca Domain katmanına referans verir. SQL Server bağlantısı gerekmeden çalışır.
+Domain ve Application testleri SQL Server bağlantısı gerekmeden çalışır.
 
 ```powershell
-dotnet test PrimTakip.Domain.Tests/PrimTakip.Domain.Tests.csproj
+dotnet test PrimTakip.Presentation.slnx
 ```
 
-Testler bölüm ve vardiya tarifelerini, %5 fire sınırını, hedef eşiğini, işe girişte 29/30 gün ayrımını, sıfır üretimi, günlük yuvarlamayı ve aylık prim limitini kapsar.
+Testler bölüm ve vardiya tarifelerini, %5 fire sınırını, hedef eşiğini, işe girişte 29/30 gün ayrımını, sıfır üretimi, günlük yuvarlamayı ve aylık prim limitini kapsar. Application testleri varsayılan bölümle kayıt, vardiyaya özel bölüm değişikliği ve prim sonucu, geçersiz bölüm ve mükerrer vardiya kontrollerini kapsar.
 
 ## Yapay zekâ kullanımı
 
