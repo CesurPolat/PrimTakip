@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using PrimTakip.Application.DTOs.Employees;
 using PrimTakip.Application.Exceptions;
 using PrimTakip.Application.Services.Employees;
 using PrimTakip.Domain.Enums;
@@ -21,9 +22,7 @@ public class EmployeesController(IEmployeeService employees) : Controller
             ? records.Count
             : await employees.CountAsync(cancellationToken);
 
-        var items = records.Select(employee => new EmployeeListItem(
-            employee.Id, employee.RegistrationNumber, employee.FullName,
-            employee.Department, employee.HireDate)).ToList();
+        var items = records.Select(ToListItem).ToList();
 
         return View(new EmployeeIndexViewModel(items, totalCount, query, department));
     }
@@ -62,6 +61,57 @@ public class EmployeesController(IEmployeeService employees) : Controller
     [ValidateAntiForgeryToken]
     public Task<IActionResult> Edit(int id, EmployeeFormViewModel form, CancellationToken cancellationToken) =>
         SaveAsync(id, form, cancellationToken);
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(
+        int id, string? search, Department? department, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        try
+        {
+            await employees.DeleteAsync(id, cancellationToken);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
+
+        TempData["EmployeeMessage"] = "Personel silindi.";
+        return RedirectToAction(nameof(Index), new { search, department });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Trash(CancellationToken cancellationToken)
+    {
+        var records = await employees.ListDeletedAsync(cancellationToken);
+        return View(records.Select(ToListItem).ToList());
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Restore(int id, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest();
+
+        try
+        {
+            await employees.RestoreAsync(id, cancellationToken);
+        }
+        catch (NotFoundException)
+        {
+            return NotFound();
+        }
+
+        TempData["EmployeeMessage"] = "Personel geri yüklendi.";
+        return RedirectToAction(nameof(Trash));
+    }
+
+    private static EmployeeListItem ToListItem(EmployeeDto employee) =>
+        new(employee.Id, employee.RegistrationNumber, employee.FullName, employee.Department, employee.HireDate);
 
     private async Task<IActionResult> SaveAsync(
         int? id, EmployeeFormViewModel form, CancellationToken cancellationToken)

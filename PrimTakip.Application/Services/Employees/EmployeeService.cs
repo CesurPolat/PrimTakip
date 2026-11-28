@@ -88,6 +88,29 @@ public sealed class EmployeeService(
         return mapper.Map<EmployeeDto>(employee);
     }
 
+    public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!await employees.RemoveAsync(id))
+            throw new NotFoundException("Personel bulunamadı.");
+
+        await unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task<List<EmployeeDto>> ListDeletedAsync(CancellationToken cancellationToken = default)
+    {
+        var deletedEmployees = await employees.ListDeletedAsync(cancellationToken);
+        return mapper.Map<List<EmployeeDto>>(deletedEmployees);
+    }
+
+    public async Task RestoreAsync(int id, CancellationToken cancellationToken = default)
+    {
+        if (!await employees.RestoreAsync(id, cancellationToken))
+            throw new NotFoundException("Çöp kutusunda bu personel bulunamadı.");
+
+        await unitOfWork.SaveChangesAsync();
+    }
+
     private async Task<Employee> FindEmployeeAsync(
         int id,
         CancellationToken cancellationToken)

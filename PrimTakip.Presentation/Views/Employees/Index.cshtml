@@ -13,9 +13,12 @@
         <h1>Personeller</h1>
         <p>Sicil, bölüm ve işe giriş bilgilerini görüntüleyin ve düzenleyin.</p>
     </div>
-    <a class="btn btn-primary action-button" asp-action="Create">
-        <span class="action-plus" aria-hidden="true">+</span> Yeni personel
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Trash">Çöp kutusu</a>
+        <a class="btn btn-primary action-button" asp-action="Create">
+            <span class="action-plus" aria-hidden="true">+</span> Yeni personel
+        </a>
+    </div>
 </div>
 
 @if (TempData["EmployeeMessage"] is string message)
@@ -87,7 +90,16 @@
                             <td><span class="registration-number">@employee.RegistrationNumber</span></td>
                             <td><span class="team-pill team-@((int)employee.Department)">@EmployeeDepartments.Label(employee.Department)</span></td>
                             <td><time datetime="@employee.HireDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@employee.HireDate.ToString("d MMMM yyyy", turkish)</time></td>
-                            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@employee.Id" aria-label="@employee.FullName kaydını düzenle">Düzenle</a></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@employee.Id"
+                                       aria-label="@employee.FullName kaydını düzenle">Düzenle</a>
+                                    <button class="btn btn-sm btn-outline-danger" type="button"
+                                            data-bs-toggle="modal" data-bs-target="#delete-employee-modal"
+                                            data-employee-id="@employee.Id" data-employee-name="@employee.FullName"
+                                            aria-label="@employee.FullName kaydını sil">Sil</button>
+                                </div>
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -96,3 +108,39 @@
     }
     <div class="card-footer list-footer">@Model.TotalCount kayıttan @Model.Employees.Count gösteriliyor</div>
 </section>
+
+<div class="modal fade" id="delete-employee-modal" tabindex="-1"
+     aria-labelledby="delete-employee-title" aria-describedby="delete-employee-description" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <form asp-action="Delete" method="post">
+                <div class="modal-header">
+                    <h2 class="modal-title" id="delete-employee-title">Personeli sil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body" id="delete-employee-description">
+                    <strong id="delete-employee-name"></strong> personel listesinden kaldırılacak.
+                    <input type="hidden" name="id" id="delete-employee-id" />
+                    <input type="hidden" name="search" value="@Model.Search" />
+                    <input type="hidden" name="department" value="@((int?)Model.Department)" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Personeli sil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deleteEmployeeModal = document.getElementById('delete-employee-modal');
+
+        deleteEmployeeModal.addEventListener('show.bs.modal', event => {
+            const trigger = event.relatedTarget;
+            document.getElementById('delete-employee-id').value = trigger.dataset.employeeId;
+            document.getElementById('delete-employee-name').textContent = trigger.dataset.employeeName;
+        });
+    </script>
+}

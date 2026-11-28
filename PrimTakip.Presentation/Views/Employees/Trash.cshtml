@@ -1,0 +1,66 @@
+@model List<EmployeeListItem>
+
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+}
+
+<a class="back-link" asp-action="Index"><span aria-hidden="true">←</span> Personeller</a>
+<div class="screen-heading">
+    <h1>Çöp Kutusu</h1>
+    <p>Silinen personeli geri yükleyerek aktif listeye alabilirsiniz.</p>
+</div>
+
+@if (TempData["EmployeeMessage"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
+<section class="card surface-card" aria-labelledby="trash-list-title">
+    <div class="card-body employee-list-head d-flex flex-wrap align-items-center gap-2">
+        <h2 id="trash-list-title" class="section-title mb-0">Silinen personeller</h2>
+        <span class="count-chip">@Model.Count kayıt</span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">
+            <h3>Çöp kutusu boş</h3>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive scrollable-table" role="region" aria-label="Silinen personel tablosu" tabindex="0">
+            <table class="table table-vcenter roster-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Personel</th>
+                        <th scope="col">Sicil no</th>
+                        <th scope="col">Bölüm</th>
+                        <th scope="col" class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var employee in Model)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="roster-avatar team-@((int)employee.Department)" aria-hidden="true">@employee.Initials</span>
+                                    <span>@employee.FullName</span>
+                                </div>
+                            </th>
+                            <td><span class="registration-number">@employee.RegistrationNumber</span></td>
+                            <td><span class="team-pill team-@((int)employee.Department)">@EmployeeDepartments.Label(employee.Department)</span></td>
+                            <td class="text-end">
+                                <form asp-action="Restore" asp-route-id="@employee.Id" method="post">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit"
+                                            aria-label="@employee.FullName kaydını geri yükle">Geri yükle</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -59,6 +59,27 @@ public sealed class EmployeeRepository(AppDbContext context)
             .ToListAsync(cancellationToken);
     }
 
+    public Task<List<Employee>> ListDeletedAsync(CancellationToken cancellationToken = default)
+    {
+        return Table.AsNoTracking()
+            .Where(employee => employee.IsDeleted)
+            .OrderByDescending(employee => employee.ModifiedDate)
+            .ThenBy(employee => employee.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> RestoreAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var employee = await Table.FirstOrDefaultAsync(
+            employee => employee.Id == id && employee.IsDeleted, cancellationToken);
+
+        if (employee is null)
+            return false;
+
+        employee.IsDeleted = false;
+        return Update(employee);
+    }
+
     public Task<List<Employee>> GetByDepartmentAsync(
         Department department,
         CancellationToken cancellationToken = default) =>

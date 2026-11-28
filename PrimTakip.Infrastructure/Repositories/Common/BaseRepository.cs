@@ -57,6 +57,13 @@ public abstract class BaseRepository<TEntity>(AppDbContext context) : IBaseRepos
             return false;
 
         entity.ModifiedDate = DateTime.Now;
+        var entry = context.Entry(entity);
+        if (entry.State is EntityState.Unchanged or EntityState.Modified)
+        {
+            entry.Property(current => current.ModifiedDate).IsModified = true;
+            return true;
+        }
+
         return Table.Update(entity).State == EntityState.Modified;
     }
 

@@ -24,4 +24,10 @@ public interface IEmployeeService
         int id,
         UpdateEmployeeDto request,
         CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(int id, CancellationToken cancellationToken = default);
+
+    Task<List<EmployeeDto>> ListDeletedAsync(CancellationToken cancellationToken = default);
+
+    Task RestoreAsync(int id, CancellationToken cancellationToken = default);
 }
