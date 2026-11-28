@@ -1,3 +1,4 @@
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
 using PrimTakip.Domain.Enums;
@@ -18,6 +19,10 @@ namespace PrimTakip.Application.Repositories
 
         Task<List<ProductionRecord>> ListAsync(
             string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default);
+
+        Task<PagedResult<ProductionRecord>> GetPageAsync(
+            string? search, DateOnly? date, ShiftType? shift, int pageNumber, int pageSize,
+            CancellationToken cancellationToken = default);
 
         Task<List<ProductionRecord>> GetByMonthAsync(
             int year, int month, CancellationToken cancellationToken = default);

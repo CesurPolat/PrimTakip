@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories;
 using PrimTakip.Domain.Entities;
 using PrimTakip.Domain.Enums;
+using PrimTakip.Infrastructure.Extensions;
 using PrimTakip.Infrastructure.Persistence;
 using PrimTakip.Infrastructure.Repositories.Common;
 
@@ -22,7 +24,15 @@ public sealed class ProductionRepository(AppDbContext context)
         GetAll().Include(record => record.Employee).FirstOrDefaultAsync(record => record.Id == id, cancellationToken);
 
     public Task<List<ProductionRecord>> ListAsync(
-        string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default)
+        string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken = default) =>
+        MaterializeAsync(Filter(search, date, shift), cancellationToken);
+
+    public Task<PagedResult<ProductionRecord>> GetPageAsync(
+        string? search, DateOnly? date, ShiftType? shift, int pageNumber, int pageSize,
+        CancellationToken cancellationToken = default) =>
+        ForList(Filter(search, date, shift)).ToPageAsync(pageNumber, pageSize, cancellationToken);
+
+    private IQueryable<ProductionRecord> Filter(string? search, DateOnly? date, ShiftType? shift)
     {
         var query = GetAll();
 
@@ -39,7 +49,7 @@ public sealed class ProductionRepository(AppDbContext context)
         if (shift.HasValue)
             query = query.Where(record => record.Shift == shift.Value);
 
-        return MaterializeAsync(query, cancellationToken);
+        return query;
     }
 
     public Task<List<ProductionRecord>> GetByMonthAsync(
@@ -72,10 +82,12 @@ public sealed class ProductionRepository(AppDbContext context)
 
     private static Task<List<ProductionRecord>> MaterializeAsync(
         IQueryable<ProductionRecord> query, CancellationToken cancellationToken) =>
+        ForList(query).ToListAsync(cancellationToken);
+
+    private static IOrderedQueryable<ProductionRecord> ForList(IQueryable<ProductionRecord> query) =>
         query.AsNoTracking()
             .Include(record => record.Employee)
             .OrderByDescending(record => record.Date)
             .ThenByDescending(record => record.Shift)
-            .ThenByDescending(record => record.Id)
-            .ToListAsync(cancellationToken);
+            .ThenByDescending(record => record.Id);
 }

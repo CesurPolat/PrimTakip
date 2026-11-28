@@ -1,6 +1,7 @@
 using AutoMapper;
 using PrimTakip.Application.DTOs.Productions;
 using PrimTakip.Application.Exceptions;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
@@ -21,11 +22,20 @@ public sealed class ProductionService(
         ShiftType? shift,
         CancellationToken cancellationToken = default)
     {
-        if (shift.HasValue && !Enum.IsDefined(shift.Value))
-            throw new DomainException("Geçersiz vardiya türü.");
+        ValidateShift(shift);
 
         var items = await records.ListAsync(search?.Trim(), date, shift, cancellationToken);
         return mapper.Map<List<ProductionRecordDto>>(items);
+    }
+
+    public async Task<PagedResult<ProductionRecordDto>> GetPageAsync(
+        string? search, DateOnly? date, ShiftType? shift, int pageNumber, int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateShift(shift);
+
+        var page = await records.GetPageAsync(search, date, shift, pageNumber, pageSize, cancellationToken);
+        return page.Select(record => mapper.Map<ProductionRecordDto>(record));
     }
 
     public async Task<ProductionRecordDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
@@ -75,6 +85,12 @@ public sealed class ProductionService(
             throw new NotFoundException("Üretim kaydı bulunamadı.");
 
         await unitOfWork.SaveChangesAsync();
+    }
+
+    private static void ValidateShift(ShiftType? shift)
+    {
+        if (shift.HasValue && !Enum.IsDefined(shift.Value))
+            throw new DomainException("Geçersiz vardiya türü.");
     }
 
     private async Task<ProductionRecord> FindAsync(int id, CancellationToken cancellationToken) =>

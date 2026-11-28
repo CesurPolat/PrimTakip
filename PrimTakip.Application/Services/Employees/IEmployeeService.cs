@@ -1,4 +1,5 @@
 using PrimTakip.Application.DTOs.Employees;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Domain.Enums;
 
 namespace PrimTakip.Application.Services.Employees;
@@ -8,6 +9,10 @@ public interface IEmployeeService
     Task<List<EmployeeDto>> ListAsync(
         string? search = null,
         Department? department = null,
+        CancellationToken cancellationToken = default);
+
+    Task<PagedResult<EmployeeDto>> GetPageAsync(
+        string? search, Department? department, int pageNumber, int pageSize,
         CancellationToken cancellationToken = default);
 
     Task<int> CountAsync(CancellationToken cancellationToken = default);

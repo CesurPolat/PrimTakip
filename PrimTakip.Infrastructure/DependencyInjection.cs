@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<DemoEmployeeSeeder>();
         services.AddScoped<DemoProductionSeeder>();
+        services.AddScoped<PaginationDemoSeeder>();
 
         return services;
     }

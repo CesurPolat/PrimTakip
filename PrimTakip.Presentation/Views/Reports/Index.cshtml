@@ -1,6 +1,6 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Mvc.Rendering
-@model PrimTakip.Application.DTOs.Reports.MonthlyBonusReportDto
+@model MonthlyBonusReportViewModel
 
 @{
     ViewData["Title"] = "Aylık Prim Raporu";
@@ -8,6 +8,9 @@
     var month = Model.Month.ToString("yyyy-MM", CultureInfo.InvariantCulture);
     var departmentOptions = new SelectList(EmployeeDepartments.Options(), "Value", "Text",
         Model.Department.HasValue ? (int)Model.Department.Value : null);
+    var departmentFilter = ((int?)Model.Department)?.ToString(CultureInfo.InvariantCulture);
+    var pagination = PaginationViewModel.Create(Model.Page, ("month", month), ("department", departmentFilter));
+    int? detailPageNumber = Model.Page.PageNumber > 1 ? Model.Page.PageNumber : null;
 }
 <div class="screen-heading">
     <h1>Aylık Prim Raporu</h1>
@@ -18,6 +21,7 @@
     <div class="card-body employee-list-head">
         <h2 id="monthly-report-title" class="section-title mb-3">@Model.Month.ToString("MMMM yyyy", turkish)</h2>
         <form asp-action="Index" method="get" class="filter-form">
+            <input type="hidden" name="pageSize" value="@Model.Page.PageSize" />
             <div class="filter-department">
                 <label for="report-month" class="form-label">Ay</label>
                 <input type="month" id="report-month" name="month" class="form-control" value="@month" required />
@@ -67,7 +71,8 @@
                             <td class="text-end production-number">@employee.Result.FinalBonus.ToString("N2", turkish) ₺</td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-outline-secondary" asp-action="EmployeeDetail"
-                                   asp-route-id="@employee.EmployeeId" asp-route-month="@month" asp-route-department="@Model.Department"
+                                   asp-route-id="@employee.EmployeeId" asp-route-month="@month" asp-route-department="@departmentFilter"
+                                   asp-route-pageNumber="@detailPageNumber" asp-route-pageSize="@Model.Page.PageSize"
                                    aria-label="@employee.FullName prim detayını aç">Detay</a>
                             </td>
                         </tr>
@@ -76,8 +81,9 @@
             </table>
         </div>
     }
-    <div class="card-footer list-footer d-flex flex-wrap gap-2 justify-content-between">
-        <span>@Model.Employees.Count personel</span>
-        <strong>Toplam ödenecek prim @Model.Employees.Sum(employee => employee.Result.FinalBonus).ToString("N2", turkish) ₺</strong>
+    <div class="card-footer list-footer d-flex flex-wrap align-items-center gap-3 justify-content-between">
+        <span>@Model.Page.TotalCount personel</span>
+        <strong>Toplam ödenecek prim @Model.TotalPayable.ToString("N2", turkish) ₺</strong>
+        <partial name="_Pagination" model="pagination" />
     </div>
 </section>

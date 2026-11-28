@@ -1,3 +1,4 @@
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
 using PrimTakip.Domain.Enums;
@@ -24,6 +25,13 @@ namespace PrimTakip.Application.Repositories
         Task<List<Employee>> ListAsync(
             string? search,
             Department? department,
+            CancellationToken cancellationToken = default);
+
+        Task<PagedResult<Employee>> GetPageAsync(
+            string? search,
+            Department? department,
+            int pageNumber,
+            int pageSize,
             CancellationToken cancellationToken = default);
 
         Task<List<Employee>> GetByDepartmentAsync(

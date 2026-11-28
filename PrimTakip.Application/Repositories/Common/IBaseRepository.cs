@@ -1,4 +1,5 @@
 
+using PrimTakip.Application.Pagination;
 using PrimTakip.Domain.Common;
 using System.Linq.Expressions;
 
@@ -9,6 +10,13 @@ namespace PrimTakip.Application.Repositories.Common
 
         IQueryable<TEntity> GetAll();
         IQueryable<TEntity> GetWhere(Expression<Func<TEntity, bool>> predicate);
+        Task<PagedResult<TEntity>> GetPageAsync<TKey>(
+            int pageNumber,
+            int pageSize,
+            Expression<Func<TEntity, TKey>> orderBy,
+            Expression<Func<TEntity, bool>>? predicate = null,
+            CancellationToken cancellationToken = default);
+
         Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate);
         Task<TEntity?> GetById(int id);
         Task<bool> IsExistAsync(Expression<Func<TEntity, bool>> predicate);

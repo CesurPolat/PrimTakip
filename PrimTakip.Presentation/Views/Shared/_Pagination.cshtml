@@ -1,0 +1,62 @@
+@model PaginationViewModel
+
+<div class="d-flex flex-wrap align-items-center gap-3">
+    <form method="get" asp-action="Index" class="d-flex flex-wrap align-items-center gap-2">
+        @foreach (var filter in Model.Filters)
+        {
+            <input type="hidden" name="@filter.Key" value="@filter.Value" />
+        }
+        <label for="page-size" class="small text-secondary">Sayfa başına kayıt</label>
+        <select id="page-size" name="pageSize" class="form-select form-select-sm w-auto" onchange="this.form.requestSubmit()">
+            @foreach (var size in PaginationViewModel.PageSizes)
+            {
+                <option value="@size" selected="@(size == Model.PageSize)">@size</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Uygula</button></noscript>
+    </form>
+
+    @if (Model.TotalPages > 1)
+    {
+        var first = Math.Max(1, Model.PageNumber - 2);
+        var last = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+
+        <nav aria-label="Sayfalama" class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-secondary">Sayfa @Model.PageNumber / @Model.TotalPages</span>
+            <ul class="pagination mb-0 flex-wrap">
+                @if (Model.PageNumber > 1)
+                {
+                    <li class="page-item"><a class="page-link" asp-action="Index"
+                        asp-all-route-data="Model.RoutesFor(Model.PageNumber - 1)">Önceki</a></li>
+                }
+                else
+                {
+                    <li class="page-item disabled"><span class="page-link">Önceki</span></li>
+                }
+
+                @for (var number = first; number <= last; number++)
+                {
+                    if (number == Model.PageNumber)
+                    {
+                        <li class="page-item active"><span class="page-link" aria-current="page">@number</span></li>
+                    }
+                    else
+                    {
+                        <li class="page-item"><a class="page-link" asp-action="Index"
+                            asp-all-route-data="Model.RoutesFor(number)" aria-label="Sayfa @number">@number</a></li>
+                    }
+                }
+
+                @if (Model.PageNumber < Model.TotalPages)
+                {
+                    <li class="page-item"><a class="page-link" asp-action="Index"
+                        asp-all-route-data="Model.RoutesFor(Model.PageNumber + 1)">Sonraki</a></li>
+                }
+                else
+                {
+                    <li class="page-item disabled"><span class="page-link">Sonraki</span></li>
+                }
+            </ul>
+        </nav>
+    }
+</div>

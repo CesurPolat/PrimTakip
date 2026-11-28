@@ -1,7 +1,9 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Common;
+using PrimTakip.Infrastructure.Extensions;
 using PrimTakip.Infrastructure.Persistence;
 
 namespace PrimTakip.Infrastructure.Repositories.Common;
@@ -15,6 +17,20 @@ public abstract class BaseRepository<TEntity>(AppDbContext context) : IBaseRepos
 
     public IQueryable<TEntity> GetWhere(Expression<Func<TEntity, bool>> predicate) =>
         GetAll().Where(predicate);
+
+    public Task<PagedResult<TEntity>> GetPageAsync<TKey>(
+        int pageNumber,
+        int pageSize,
+        Expression<Func<TEntity, TKey>> orderBy,
+        Expression<Func<TEntity, bool>>? predicate = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = predicate is null ? GetAll() : GetWhere(predicate);
+        return query.AsNoTracking()
+            .OrderBy(orderBy)
+            .ThenBy(entity => entity.Id)
+            .ToPageAsync(pageNumber, pageSize, cancellationToken);
+    }
 
     public Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate) =>
         GetAll().FirstOrDefaultAsync(predicate);

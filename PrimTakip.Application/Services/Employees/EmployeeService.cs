@@ -2,6 +2,7 @@ using AutoMapper;
 using System.ComponentModel.DataAnnotations;
 using PrimTakip.Application.DTOs.Employees;
 using PrimTakip.Application.Exceptions;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories;
 using PrimTakip.Application.Repositories.Common;
 using PrimTakip.Domain.Entities;
@@ -19,12 +20,21 @@ public sealed class EmployeeService(
         Department? department = null,
         CancellationToken cancellationToken = default)
     {
-        if (department.HasValue && !Enum.IsDefined(department.Value))
-            throw new ValidationException("Geçerli bir bölüm seçin.");
+        ValidateDepartment(department);
 
         var employeesFound = await employees.ListAsync(
             string.IsNullOrWhiteSpace(search) ? null : search.Trim(), department, cancellationToken);
         return mapper.Map<List<EmployeeDto>>(employeesFound);
+    }
+
+    public async Task<PagedResult<EmployeeDto>> GetPageAsync(
+        string? search, Department? department, int pageNumber, int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        ValidateDepartment(department);
+
+        var page = await employees.GetPageAsync(search, department, pageNumber, pageSize, cancellationToken);
+        return page.Select(employee => mapper.Map<EmployeeDto>(employee));
     }
 
     public Task<int> CountAsync(CancellationToken cancellationToken = default) =>
@@ -117,6 +127,12 @@ public sealed class EmployeeService(
     {
         cancellationToken.ThrowIfCancellationRequested();
         return await employees.GetById(id) ?? throw new NotFoundException("Personel bulunamadı.");
+    }
+
+    private static void ValidateDepartment(Department? department)
+    {
+        if (department.HasValue && !Enum.IsDefined(department.Value))
+            throw new ValidationException("Geçerli bir bölüm seçin.");
     }
 
     private static (string RegistrationNumber, string FullName, DateOnly HireDate) Validate(

@@ -3,8 +3,12 @@ using PrimTakip.Infrastructure;
 using PrimTakip.Infrastructure.Persistence.Seed;
 
 const string seedDemoFlag = "--seed-demo";
+const string seedPaginationDemoFlag = "--seed-pagination-demo";
 var seedDemo = args.Contains(seedDemoFlag, StringComparer.Ordinal);
-var builder = WebApplication.CreateBuilder(args.Where(arg => arg != seedDemoFlag).ToArray());
+var seedPaginationDemo = args.Contains(seedPaginationDemoFlag, StringComparer.Ordinal);
+var builder = WebApplication.CreateBuilder(args
+    .Where(arg => arg != seedDemoFlag && arg != seedPaginationDemoFlag)
+    .ToArray());
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -16,17 +20,31 @@ builder.Services.AddInfrastructure(connectionString);
 
 var app = builder.Build();
 
-if (seedDemo)
+if (seedDemo || seedPaginationDemo)
 {
     await using var scope = app.Services.CreateAsyncScope();
-    var employeeSeeder = scope.ServiceProvider.GetRequiredService<DemoEmployeeSeeder>();
-    var productionSeeder = scope.ServiceProvider.GetRequiredService<DemoProductionSeeder>();
 
-    var employeesAdded = await employeeSeeder.SeedAsync();
-    var productionsAdded = await productionSeeder.SeedAsync();
+    if (seedDemo)
+    {
+        var employeeSeeder = scope.ServiceProvider.GetRequiredService<DemoEmployeeSeeder>();
+        var productionSeeder = scope.ServiceProvider.GetRequiredService<DemoProductionSeeder>();
 
-    Console.WriteLine($"Eklenen örnek personel sayısı: {employeesAdded}");
-    Console.WriteLine($"Eklenen örnek üretim kaydı sayısı: {productionsAdded}");
+        var employeesAdded = await employeeSeeder.SeedAsync();
+        var productionsAdded = await productionSeeder.SeedAsync();
+
+        Console.WriteLine($"Eklenen örnek personel sayısı: {employeesAdded}");
+        Console.WriteLine($"Eklenen örnek üretim kaydı sayısı: {productionsAdded}");
+    }
+
+    if (seedPaginationDemo)
+    {
+        var paginationSeeder = scope.ServiceProvider.GetRequiredService<PaginationDemoSeeder>();
+        var (employeesAdded, productionsAdded) = await paginationSeeder.SeedAsync();
+
+        Console.WriteLine($"Eklenen sayfalama personeli: {employeesAdded}");
+        Console.WriteLine($"Eklenen sayfalama üretim kaydı: {productionsAdded}");
+    }
+
     return;
 }
 

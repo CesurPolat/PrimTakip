@@ -11,20 +11,21 @@ namespace PrimTakip.Presentation.Controllers;
 public class EmployeesController(IEmployeeService employees) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(string? search, Department? department, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        string? search, Department? department, CancellationToken cancellationToken,
+        int pageNumber = 1, int pageSize = PaginationViewModel.DefaultPageSize)
     {
         if (!ModelState.IsValid)
             return BadRequest("Geçerli bir bölüm seçin.");
 
         var query = search?.Trim() ?? string.Empty;
-        var records = await employees.ListAsync(query, department, cancellationToken);
+        var page = await employees.GetPageAsync(query, department, pageNumber,
+            PaginationViewModel.NormalizePageSize(pageSize), cancellationToken);
         var totalCount = query.Length == 0 && department is null
-            ? records.Count
+            ? page.TotalCount
             : await employees.CountAsync(cancellationToken);
 
-        var items = records.Select(ToListItem).ToList();
-
-        return View(new EmployeeIndexViewModel(items, totalCount, query, department));
+        return View(new EmployeeIndexViewModel(page.Select(ToListItem), totalCount, query, department));
     }
 
     [HttpGet]
@@ -65,7 +66,8 @@ public class EmployeesController(IEmployeeService employees) : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(
-        int id, string? search, Department? department, CancellationToken cancellationToken)
+        int id, string? search, Department? department, CancellationToken cancellationToken,
+        int pageNumber = 1, int pageSize = PaginationViewModel.DefaultPageSize)
     {
         if (!ModelState.IsValid)
             return BadRequest();
@@ -80,7 +82,7 @@ public class EmployeesController(IEmployeeService employees) : Controller
         }
 
         TempData["EmployeeMessage"] = "Personel silindi.";
-        return RedirectToAction(nameof(Index), new { search, department });
+        return RedirectToAction(nameof(Index), new { search, department = (int?)department, pageNumber, pageSize = PaginationViewModel.NormalizePageSize(pageSize) });
     }
 
     [HttpGet]

@@ -1,4 +1,5 @@
 using PrimTakip.Application.DTOs.Productions;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Domain.Enums;
 
 namespace PrimTakip.Application.Services.Productions;
@@ -9,6 +10,10 @@ public interface IProductionService
         string? search,
         DateOnly? date,
         ShiftType? shift,
+        CancellationToken cancellationToken = default);
+
+    Task<PagedResult<ProductionRecordDto>> GetPageAsync(
+        string? search, DateOnly? date, ShiftType? shift, int pageNumber, int pageSize,
         CancellationToken cancellationToken = default);
 
     Task<ProductionRecordDto> GetByIdAsync(int id, CancellationToken cancellationToken = default);

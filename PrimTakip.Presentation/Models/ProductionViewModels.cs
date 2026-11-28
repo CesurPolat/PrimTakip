@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PrimTakip.Application.DTOs.Productions;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Domain.Enums;
 
 namespace PrimTakip.Presentation.Models;
@@ -36,12 +37,13 @@ public sealed class ProductionFormViewModel
 }
 
 public sealed class ProductionIndexViewModel(
-    List<ProductionRecordDto> records,
+    PagedResult<ProductionRecordDto> page,
     string search,
     DateOnly? date,
     ShiftType? shift)
 {
-    public List<ProductionRecordDto> Records { get; } = records;
+    public PagedResult<ProductionRecordDto> Page { get; } = page;
+    public List<ProductionRecordDto> Records => Page.Items;
     public string Search { get; } = search;
     public DateOnly? Date { get; } = date;
     public ShiftType? Shift { get; } = shift;

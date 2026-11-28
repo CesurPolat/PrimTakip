@@ -7,6 +7,8 @@
     var hasFilters = Model.Search.Length > 0 || Model.Department.HasValue;
     var departmentOptions = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
         EmployeeDepartments.Options(), "Value", "Text", Model.Department.HasValue ? (int)Model.Department.Value : null);
+    var pagination = PaginationViewModel.Create(Model.Page, ("search", Model.Search),
+        ("department", ((int?)Model.Department)?.ToString(CultureInfo.InvariantCulture)));
 }
 <div class="screen-heading d-flex flex-wrap align-items-end justify-content-between gap-3">
     <div>
@@ -33,6 +35,7 @@
             <span class="count-chip">@Model.TotalCount kayıt</span>
         </div>
         <form asp-action="Index" method="get" class="filter-form">
+            <input type="hidden" name="pageSize" value="@Model.Page.PageSize" />
             <div class="filter-search">
                 <label class="form-label" for="search">Personel ara</label>
                 <div class="input-icon">
@@ -51,7 +54,7 @@
                 <button class="btn btn-outline-primary" type="submit">Filtrele</button>
                 @if (hasFilters)
                 {
-                    <a class="btn btn-ghost-secondary" asp-action="Index">Temizle</a>
+                    <a class="btn btn-ghost-secondary" asp-action="Index" asp-route-pageSize="@Model.Page.PageSize">Temizle</a>
                 }
             </div>
         </form>
@@ -106,7 +109,10 @@
             </table>
         </div>
     }
-    <div class="card-footer list-footer">@Model.TotalCount kayıttan @Model.Employees.Count gösteriliyor</div>
+    <div class="card-footer list-footer d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span>@Model.Page.TotalCount eşleşen kayıttan @Model.Employees.Count gösteriliyor</span>
+        <partial name="_Pagination" model="pagination" />
+    </div>
 </section>
 
 <div class="modal fade" id="delete-employee-modal" tabindex="-1"
@@ -122,6 +128,8 @@
                     <strong id="delete-employee-name"></strong> personel listesinden kaldırılacak.
                     <input type="hidden" name="id" id="delete-employee-id" />
                     <input type="hidden" name="search" value="@Model.Search" />
+                    <input type="hidden" name="pageNumber" value="@Model.Page.PageNumber" />
+                    <input type="hidden" name="pageSize" value="@Model.Page.PageSize" />
                     <input type="hidden" name="department" value="@((int?)Model.Department)" />
                 </div>
                 <div class="modal-footer">

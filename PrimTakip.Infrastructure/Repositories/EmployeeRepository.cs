@@ -1,4 +1,6 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Application.Repositories;
 using PrimTakip.Domain.Entities;
 using PrimTakip.Domain.Enums;
@@ -34,29 +36,34 @@ public sealed class EmployeeRepository(AppDbContext context)
         string? search,
         Department? department,
         CancellationToken cancellationToken = default)
+        => GetWhere(CreateFilter(search, department))
+            .AsNoTracking()
+            .OrderBy(employee => employee.FullName)
+            .ThenBy(employee => employee.Id)
+            .ToListAsync(cancellationToken);
+
+    public Task<PagedResult<Employee>> GetPageAsync(
+        string? search,
+        Department? department,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken = default) =>
+        base.GetPageAsync(pageNumber, pageSize, employee => employee.FullName,
+            CreateFilter(search, department), cancellationToken);
+
+    private static Expression<Func<Employee, bool>> CreateFilter(string? search, Department? department)
     {
-        var query = GetAll().AsNoTracking();
-
-        if (department is Department selectedDepartment)
-            query = query.Where(employee => employee.Department == selectedDepartment);
-
-        if (!string.IsNullOrWhiteSpace(search))
-        {
-            var escapedSearch = search.Trim()
+        var pattern = string.IsNullOrWhiteSpace(search)
+            ? null
+            : "%" + search.Trim()
                 .Replace("\\", "\\\\")
                 .Replace("%", "\\%")
                 .Replace("_", "\\_")
-                .Replace("[", "\\[");
-            var pattern = "%" + escapedSearch + "%";
+                .Replace("[", "\\[") + "%";
 
-            query = query.Where(employee =>
-                EF.Functions.Like(employee.FullName, pattern, "\\") ||
-                EF.Functions.Like(employee.RegistrationNumber, pattern, "\\"));
-        }
-
-        return query.OrderBy(employee => employee.FullName)
-            .ThenBy(employee => employee.Id)
-            .ToListAsync(cancellationToken);
+        return employee => (department == null || employee.Department == department)
+            && (pattern == null || EF.Functions.Like(employee.FullName, pattern, "\\")
+                || EF.Functions.Like(employee.RegistrationNumber, pattern, "\\"));
     }
 
     public Task<List<Employee>> ListDeletedAsync(CancellationToken cancellationToken = default)

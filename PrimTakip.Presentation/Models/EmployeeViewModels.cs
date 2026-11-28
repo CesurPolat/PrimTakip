@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using PrimTakip.Application.Pagination;
 using PrimTakip.Domain.Enums;
 
 namespace PrimTakip.Presentation.Models;
@@ -54,18 +55,19 @@ public sealed class EmployeeListItem
 
 public sealed class EmployeeIndexViewModel
 {
-    public List<EmployeeListItem> Employees { get; }
+    public PagedResult<EmployeeListItem> Page { get; }
+    public List<EmployeeListItem> Employees => Page.Items;
     public int TotalCount { get; }
     public string Search { get; }
     public Department? Department { get; }
 
     public EmployeeIndexViewModel(
-        List<EmployeeListItem> employees,
+        PagedResult<EmployeeListItem> page,
         int totalCount,
         string search,
         Department? department)
     {
-        Employees = employees;
+        Page = page;
         TotalCount = totalCount;
         Search = search;
         Department = department;

@@ -15,15 +15,17 @@ public class ProductionsController(IProductionService production, IEmployeeServi
 {
     [HttpGet]
     public async Task<IActionResult> Index(
-        string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken)
+        string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken,
+        int pageNumber = 1, int pageSize = PaginationViewModel.DefaultPageSize)
     {
         if (!ModelState.IsValid)
             return BadRequest("Tarih veya vardiya filtresi geçersiz.");
 
         var query = search?.Trim() ?? string.Empty;
-        var records = await production.ListAsync(query, date, shift, cancellationToken);
+        var page = await production.GetPageAsync(query, date, shift, pageNumber,
+            PaginationViewModel.NormalizePageSize(pageSize), cancellationToken);
 
-        return View(new ProductionIndexViewModel(records, query, date, shift));
+        return View(new ProductionIndexViewModel(page, query, date, shift));
     }
 
     [HttpGet]
@@ -74,7 +76,8 @@ public class ProductionsController(IProductionService production, IEmployeeServi
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(
-        int id, string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken)
+        int id, string? search, DateOnly? date, ShiftType? shift, CancellationToken cancellationToken,
+        int pageNumber = 1, int pageSize = PaginationViewModel.DefaultPageSize)
     {
         if (!ModelState.IsValid)
             return BadRequest();
@@ -90,7 +93,7 @@ public class ProductionsController(IProductionService production, IEmployeeServi
 
         TempData["ProductionMessage"] = "Üretim kaydı silindi.";
         return RedirectToAction(nameof(Index),
-            new { search, date = date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), shift });
+            new { search, date = date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), shift = (int?)shift, pageNumber, pageSize = PaginationViewModel.NormalizePageSize(pageSize) });
     }
 
     private async Task<IActionResult> SaveAsync(

@@ -32,7 +32,8 @@
     };
 }
 
-<a class="back-link" asp-action="Index" asp-route-month="@month" asp-route-department="@ViewData["Department"]">
+<a class="back-link" asp-action="Index" asp-route-month="@month" asp-route-department="@ViewData["Department"]"
+   asp-route-pageNumber="@ViewData["PageNumber"]" asp-route-pageSize="@ViewData["PageSize"]">
     <span aria-hidden="true">←</span> Aylık Prim Raporu
 </a>
 <div class="screen-heading">
